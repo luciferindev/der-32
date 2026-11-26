@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Fri, 20 Nov 2026 22:11:18 -0700
-Subject: [PATCH 12/14] usr.sbin/der32-install: the DER/32 disk installer
+Subject: [PATCH 12/15] usr.sbin/der32-install: the DER/32 disk installer
 
 Reachover for installer/der32-install.sh and its manual page, which live
 in the top-level DER/32 tree. Installs to /usr/sbin/der32-install; listed

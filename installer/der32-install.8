@@ -98,7 +98,7 @@ root's password hash, from
 optional user to create
 .It Ev USER_PWHASH
 that user's password hash
-.It Ev DHCP , XFCE
+.It Ev DHCP , SSHD , XFCE
 .Li yes
 or
 .Li no
@@ -126,7 +126,7 @@ TIMEZONE=America/Boise
 CONSOLE=screen
 SWAP_MB=1024
 ROOT_PWHASH='$argon2id$v=19$...'
-DHCP=yes XFCE=no
+DHCP=yes SSHD=no XFCE=no
 .Ed
 .Sh SEE ALSO
 .Xr pkgin 1 ,
@@ -139,11 +139,6 @@ DHCP=yes XFCE=no
 .Nm
 first appeared in DER/32 0.1
 .Dq Genesis .
-.Sh BUGS
-The SSH server is not offered: in DER/32 0.1, loading SSH private keys
-hangs, so an enabled
-.Xr sshd 8
-would stop the boot.
 .Sh CAVEATS
 The XFCE option downloads several hundred megabytes from
 .Li cdn.NetBSD.org .

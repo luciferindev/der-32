@@ -286,12 +286,10 @@ Bugs found by testing it end to end:
 * The test harness can't type a script into the live shell (TAB
   completion eats tabs), so it uploads base64 and runs `uudecode -m`.
 
-**SSH (open).** Enabling `sshd` hung the boot. `ssh-keygen -y` on any
-private key spins at 100% CPU right after `fstat()` on the key file, with
-no further syscalls (ktrace). The same happens on the live ISO, under
-`qemu64` and `-cpu max`, with or without a virtio RNG and with the host
-name in `/etc/hosts`. Key generation works. Root cause unknown, so the
-installer doesn't offer SSH for now (roadmap, first item).
+**SSH (fixed later, see "The SSH hang" below).** Enabling `sshd` hung the
+boot. `ssh-keygen -y` on any private key spun at 100% CPU right after
+`fstat()` on the key file, with no further syscalls (ktrace). Key
+generation worked.
 
 **NetBSD bug seen.** `ld(4)` on virtio panicked during the shutdown cache
 flush (`ld_virtio_vq_done1`). The installer test uses IDE disks.
@@ -315,3 +313,31 @@ publishes a GitHub Release with the images. It hasn't run yet.
 See `roadmap.md`, "Known limitations". The main items are pkgsrc
 `OPSYS` mapping for source builds, a VGA-console image, an installer, replacing the
 default root password, release signing keys and reproducible timestamps.
+
+## The SSH hang (fixed)
+
+**Symptom.** `ssh-keygen -y`, and `sshd` at boot, spun forever as soon as
+they read a private key. No syscalls after `fstat()` on the key file.
+
+**Finding it.** gdb-multiarch can't read NetBSD cores, so: `kill -ABRT`
+the spinning `ssh-keygen`, copy the core out through a scratch IDE disk
+(`dd` to `/dev/rwd0d`), and parse it with pyelftools. The PT_GETREGS
+note gave `rip`; the mapping it fell in (size 0xa8000) was
+`libssh.so.46.1`, and the instruction at that offset was `eb fe`:
+`jmp .`, a one-instruction infinite loop.
+
+**Cause.** NetBSD 10's `<ssp/ssp.h>` defines the `_FORTIFY_SOURCE`
+wrappers with `static __inline __attribute__((__always_inline__))`.
+OpenSSH takes `read`'s address (`atomicio(read, ...)`), so GCC has to
+emit an out-of-line copy of the wrapper: a *local* function named `read`
+whose body is a tail call to the real `read`. binutils 2.34 resolves
+that call to the nearest `read`, the local one, and the wrapper jumps
+to itself.
+
+**Fix.** Patch 0015 backports NetBSD-current's ssp.h 1.17: the wrappers
+become `extern __inline __attribute__((__always_inline__, __gnu_inline__))`,
+so GCC never emits a local copy and `&read` means libc's `read`. Checked
+with a small test (`atomicio`-style call through a function pointer):
+no local `read` symbol, and `__chk_fail` still fires on overflow. The
+installer offers SSH again, and the install test checks that `sshd` runs
+and that `ssh-keygen -y` returns.

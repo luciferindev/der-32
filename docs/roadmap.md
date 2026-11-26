@@ -43,7 +43,7 @@ evidence in `devlog.md`), **partial**, **planned**.
 |---|---|
 | upkg in the base image (`/usr/sbin/upkg`, `upkg.8`, set lists) | done |
 | official test repositories | done (`make repo`) |
-| real native packages (Lua 5.4.7, der32-hello) | done (cross-built) |
+| real native packages (Lua 5.4.7, jq, htop, mg, entr, nnn, tree, sl, cmatrix) | done (cross-built) |
 | installation + upgrade inside QEMU | done |
 
 ## Milestone 4 — Independent distribution
@@ -58,16 +58,6 @@ evidence in `devlog.md`), **partial**, **planned**.
 | 0.1 Genesis release artifacts | done as development builds (image, ISO, sets); not yet signed with a release key |
 
 ## Known limitations and next steps
-
-* **SSH (release blocker)**: loading any SSH private key spins forever in
-  `ssh-keygen -y` and `sshd`. ktrace shows the process stopping right after
-  `fstat()` on the key file, before the first `read()`, with no further
-  system calls. It happens on the ISO and on installed systems, in QEMU TCG
-  with both `qemu64` and `-cpu max`, and was not caused by the 0.1 installer
-  work. Key *generation* works. `sshd=YES` therefore hangs the boot, so
-  `der32-install` doesn't offer SSH. Next steps: test under KVM and on
-  hardware, and compare a stock NetBSD 10.2 build with our host-built cross
-  toolchain.
 
 * **pkgsrc (source)**: `uname -s` reports `DER32`, so building pkgsrc
   *from source* on DER/32 does not recognise the platform. Plan: carry a

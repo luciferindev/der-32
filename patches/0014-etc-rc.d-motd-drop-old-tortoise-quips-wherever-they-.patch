@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 01:38:47 -0700
-Subject: [PATCH 14/14] etc/rc.d/motd: drop old tortoise quips wherever they
+Subject: [PATCH 14/15] etc/rc.d/motd: drop old tortoise quips wherever they
  ended up
 
 rc.d/sshd rewrites the tail of /etc/motd (its unsafe-keys warning), which

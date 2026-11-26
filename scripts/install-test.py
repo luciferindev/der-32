@@ -88,7 +88,7 @@ try:
         f"DISK={tdisk}", f"CONFIRM='erase {tdisk}'", "HOSTNAME=tortoise",
         "TIMEZONE=America/Boise", "CONSOLE=serial", "SWAP_MB=512",
         "ROOT_PWHASH='$rh'", "USERNAME=alice", "USER_PWHASH='$uh'",
-        "DHCP=yes", f"XFCE={XFCE}",
+        "DHCP=yes", "SSHD=yes", f"XFCE={XFCE}",
     ]
     s.run("rm -f /tmp/ans")
     for a in answers:
@@ -140,8 +140,10 @@ def boot_installed(tag, uefi):
         check_cmd(s, f"[{tag}] alice has a home and a password hash",
                   "test -d /home/alice && grep '^alice:' /etc/master.passwd | cut -d: -f2 | cut -c1",
                   want="$")
-        check_cmd(s, f"[{tag}] sshd left off (known 0.1 bug)", "grep -c '^sshd=YES' /etc/rc.conf",
-                  want="0", status=1)
+        check_cmd(s, f"[{tag}] sshd is running", "service sshd status", rx=r"^sshd is running as pid \d+")
+        check_cmd(s, f"[{tag}] SSH keys load (ssh-keygen -y)",
+                  "ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key | cut -c1-11", want="ssh-ed25519",
+                  timeout=60)
         check_cmd(s, f"[{tag}] CA certificates in place",
                   "ls /etc/openssl/certs | wc -l", rx=r"^\s*[1-9]\d+$")
         check_cmd(s, f"[{tag}] upkg works on the installed system",

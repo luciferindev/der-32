@@ -237,9 +237,7 @@ fi
 
 step "Network and extras"
 yesno DHCP "Configure the network with DHCP at boot" yes
-# SSH is not offered in 0.1: loading SSH private keys hangs on current
-# DER/32 builds (see docs/roadmap.md), and sshd would hang the boot.
-SSHD=no
+yesno SSHD "Start the SSH server at boot" no
 yesno XFCE "Install the XFCE desktop (X11 sets + packages from cdn.NetBSD.org, needs internet)" no
 if [ "$XFCE" = yes ]; then
 	for s in $X11_SETS; do
@@ -254,7 +252,7 @@ cat <<EOF
   Time zone:   $TIMEZONE
   Console:     $CONSOLE
   User:        ${USERNAME:-none}
-  DHCP:        $DHCP    XFCE: $XFCE
+  DHCP:        $DHCP    SSH: $SSHD    XFCE: $XFCE
 EOF
 CONFIRM_WANT="erase $DISK"
 if [ -z "$UNATTENDED" ] || [ "$CONFIRM" != "$CONFIRM_WANT" ]; then
@@ -364,6 +362,7 @@ mkdir -p "$TARGET/kern" "$TARGET/proc"
 	echo "certctl_init=YES"
 	echo "postfix=NO		# DER/32 builds without Postfix"
 	[ "$DHCP" = yes ] && echo "dhcpcd=YES" && echo "dhcpcd_flags=\"-q\""
+	[ "$SSHD" = yes ] && echo "sshd=YES"
 	[ "$CONSOLE" = screen ] && echo "wscons=YES"
 	[ "$SWAP_MB" -gt 0 ] && echo "savecore=YES"
 } >> "$TARGET/etc/rc.conf"
