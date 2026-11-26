@@ -32,6 +32,7 @@ TABS = [
     ("faq.html", "FAQ"),
     ("cheatsheet.html", "Cheat sheet"),
     ("man.html", "Man pages"),
+    ("propaganda.html", "Propaganda"),
     ("index.html#history", "History"),
     (GH + "/tree/main/docs", "Docs"),
     (GH + "/issues", "Bugs"),
@@ -522,6 +523,29 @@ open(os.path.join(SITE, "humans.txt"), "w").write(
     "/* SITE */\n  Standards: HTML5, CSS\n  JavaScript: none\n  Best viewed in: lynx\n"
     "  Built with: a text editor and a tortoise's patience\n")
 print("wrote site/robots.txt site/humans.txt")
+
+# ---------------------------------------------------------------- propaganda
+
+POSTERS = [
+    ("main", "The new Sun", "as the Linux sun sets, the tortoise rises, not to go back down but to boot, slowly, forever."),
+    ("shell-script", "One shell script", "systemd built an empire of a thousand units. we wrote a shell script."),
+    ("minix", "We chose the sky", "MINIX lives inside your CPU, where no one can log in. we chose the sky."),
+    ("fourteen", "Two package managers", "they had fourteen package managers. we have two. they do not fight."),
+    ("slow", "Slow and steady", "the hare is still compiling its kernel config. slow and steady boots the kernel."),
+]
+cards = "\n".join(
+    f'<figure class="poster"><a href="propaganda/{f}.jpg"><img src="propaganda/{f}-thumb.jpg" '
+    f'width="360" height="450" loading="lazy" alt="{html.escape(t)}: {html.escape(a)}"></a>'
+    f'<figcaption><b>{html.escape(t)}</b><br><a href="propaganda/{f}.jpg">Full size</a> '
+    f'<small>(1080&times;1350 JPEG)</small></figcaption></figure>'
+    for f, t, a in POSTERS)
+page("propaganda.html", "Propaganda", "propaganda.html",
+     post("Ministry of Tortoise Information", """
+<p>Official DER/32 posters. Five sunsets, one tortoise. Click one for the full-size image, then save it and
+post it wherever penguins gather. Free to share; credit appreciated, not required.</p>""",
+          meta="Sticky &middot; Forum: Advocacy", icon="!")
+     + f'\n<div class="posters">{cards}</div>',
+     "DER/32 propaganda posters: the tortoise rises over the penguin's sunset.")
 
 # ---------------------------------------------------------------- 404
 

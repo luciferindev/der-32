@@ -105,3 +105,11 @@ table.ref td:first-child { font-family: "Courier New", monospace; white-space: n
 .track .finish { right: 12px; top: 0; bottom: 0; border-left: 3px dashed #55ff55; padding-left: 4px; color: #55ff55; }
 @keyframes crawl { to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .track .runner { animation: none; left: 30%; } }
+
+/* propaganda.html */
+.posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.poster { margin: 0; border: 1px solid #6b7fa3; background: #0b1730; padding: 6px; }
+.poster img { display: block; width: 100%; height: auto; border: 1px solid #000; }
+.poster figcaption { color: #c8d6f0; font-size: 11px; padding: 6px 2px 2px; }
+.poster figcaption a { color: #ffcc33; }
+.poster figcaption small { color: #8a9bbd; }
