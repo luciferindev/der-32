@@ -118,7 +118,7 @@ At least 4&nbsp;GiB.</li>
 <li><b>Swap</b> size.</li>
 <li><b>Root password</b>, and optionally a <b>user</b> (added to group <tt>wheel</tt>, so they can
 <tt>su</tt>).</li>
-<li><b>DHCP</b> and <b>XFCE</b> (yes/no each). There's no SSH question yet: SSH has a known bug in 0.1.</li>
+<li><b>DHCP</b>, <b>SSH server</b> and <b>XFCE</b> (yes/no each).</li>
 </ul>
 <p>Then it shows a summary and waits for you to type <tt>erase wd0</tt> (with your disk's name).
 Nothing touches any disk before that. After that it:</p>
@@ -147,7 +147,7 @@ DHCP=yes XFCE=no</div><p>Details: <a href="man-der32-install.8.html">der32-insta
 <span class="p">$</span> make qemu-pc  <span class="c"># a window with screen and keyboard</span></div><p>On first login with <tt>root</tt> / <tt>der32</tt>, the disk images make you choose a new root password. The live ISO and the USB installer don't, because they're throwaway systems.</p></div></div>
 <div class="post"><div class="t"><span class="ico">!</span> After the first boot</div><div class="b"><div class="term"><span class="p">der32#</span> derfetch  <span class="c"># admire the tortoise</span>
 <span class="p">der32#</span> upkg sync  <span class="c"># DER/32 packages, from the website</span>
-<span class="p">der32#</span> upkg install tree nnn
+<span class="p">der32#</span> upkg install htop jq mg
 <span class="p">der32#</span> pkg_add pkgin  <span class="c"># NetBSD&#x27;s binary packages</span>
 <span class="p">der32#</span> pkgin install vim git</div><p>More on the <a href="cheatsheet.html">cheat sheet</a>.</p></div></div>
 <a id="build"></a>

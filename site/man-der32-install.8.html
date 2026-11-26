@@ -182,7 +182,7 @@ upkg 0.1</pre>
   <dt><a class="permalink" href="#USER_PWHASH"><code class="Ev" id="USER_PWHASH">USER_PWHASH</code></a></dt>
   <dd>that user's password hash</dd>
   <dt><a class="permalink" href="#DHCP"><code class="Ev" id="DHCP">DHCP</code></a>,
-    <code class="Ev">XFCE</code></dt>
+    <code class="Ev">SSHD</code>, <code class="Ev">XFCE</code></dt>
   <dd><a class="permalink" href="#yes"><code class="Li" id="yes">yes</code></a>
       or <code class="Li">no</code></dd>
 </dl>
@@ -214,7 +214,7 @@ TIMEZONE=America/Boise
 CONSOLE=screen
 SWAP_MB=1024
 ROOT_PWHASH='$argon2id$v=19$...'
-DHCP=yes XFCE=no
+DHCP=yes SSHD=no XFCE=no
 </pre>
 </div>
 </section>
@@ -232,12 +232,6 @@ DHCP=yes XFCE=no
 <h1 class="Sh" id="HISTORY"><a class="permalink" href="#HISTORY">HISTORY</a></h1>
 <code class="Nm">der32-install</code> first appeared in DER/32 0.1
   &#x201C;Genesis&#x201D;.
-</section>
-<section class="Sh">
-<h1 class="Sh" id="BUGS"><a class="permalink" href="#BUGS">BUGS</a></h1>
-The SSH server is not offered: in DER/32 0.1, loading SSH private keys hangs, so
-  an enabled <a class="Xr" href="man-sshd.8.html">sshd(8)</a> would stop the
-  boot.
 </section>
 <section class="Sh">
 <h1 class="Sh" id="CAVEATS"><a class="permalink" href="#CAVEATS">CAVEATS</a></h1>

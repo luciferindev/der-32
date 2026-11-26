@@ -305,6 +305,29 @@ try:
     check_cmd("removed files are gone", "test ! -e /usr/local/bin/lua && echo clean",
               want="clean")
 
+    # the rest of 'extra', from the medium's repository copy
+    check_cmd("upkg install htop jq mg entr sl cmatrix",
+              "upkg install htop jq mg entr sl cmatrix >/dev/null && upkg list | wc -l",
+              want="6", timeout=600)
+    check_cmd("jq runs", "echo '{\"a\":[1,2]}' | jq -M -c .a", want="[1,2]")
+    check_cmd("htop runs", "htop --version | head -1", rx=r"^htop 3\.5\.3")
+    check_cmd("cmatrix runs", "cmatrix -V | head -1", rx=r"version 2\.0")
+    check_cmd("entr runs", "entr 2>&1 | head -1", rx=r"5\.9")
+    check_cmd("mg, sl, cmatrix link against base libraries",
+              "ldd /usr/local/bin/mg /usr/local/bin/sl /usr/local/bin/cmatrix | grep -c 'not found'",
+              want="0", status=1)
+
+    # SSH: key loading used to hang (ssp.h, patch 0015)
+    check_cmd("ssh-keygen loads a private key",
+              "ssh-keygen -q -t ed25519 -N '' -f /tmp/k && ssh-keygen -y -f /tmp/k | cut -c1-11",
+              want="ssh-ed25519", timeout=60)
+    check_cmd("sshd starts", "service sshd onestart >/dev/null 2>&1; service sshd onestatus",
+              rx=r"^sshd is running as pid \d+", timeout=600)
+    check_cmd("ssh login to localhost with a key",
+              "mkdir -p -m 700 /root/.ssh && cat /tmp/k.pub >> /root/.ssh/authorized_keys && "
+              "ssh -o StrictHostKeyChecking=no -o BatchMode=yes -o LogLevel=ERROR -i /tmp/k root@127.0.0.1 uname -s",
+              want="DER32", timeout=120)
+
     send("shutdown -p now\n")
     try:
         proc.wait(timeout=180)

@@ -182,9 +182,9 @@ faq = [
        "<tt>shutdown -p now</tt> inside DER/32.</p>"),
     qa("Is networking on?",
        "<p>Yes. <tt>dhcpcd</tt> runs at boot and configures every interface. In QEMU, user-mode "
-       "networking gives the guest outbound access.</p><p><b>SSH doesn't work in 0.1 yet.</b> Loading an "
-       "SSH private key hangs on current builds, so leave <tt>sshd</tt> off: enabled, it would stop the boot. "
-       'It\'s the top item on the <a href="https://github.com/luciferindev/der-32/blob/main/docs/roadmap.md">roadmap</a>.</p>'),
+       "networking gives the guest outbound access.</p><p>SSH works: answer <tt>yes</tt> to the SSH question in <tt>der32-install</tt>, or add "
+       "<tt>sshd=YES</tt> to <tt>/etc/rc.conf</tt> and run <tt>service sshd start</tt>. (Early 0.1 builds hung "
+       "loading SSH keys; that was a NetBSD 10 fortify-header bug, fixed in patch 0015.)</p>"),
     qa("Where's X11 / a desktop?",
        "<p>Answer <tt>yes</tt> to XFCE in <tt>der32-install</tt>. You get the X11 sets plus XFCE from "
        "NetBSD's binary packages, then run <tt>startx</tt>. The live media stay console-only.</p>"),
@@ -198,6 +198,11 @@ faq = [
        "(online at the project site, plus a copy on every medium) into "
        "<tt>/usr/local</tt>. <b>pkgin</b> installs NetBSD's pkgsrc binary packages into <tt>/usr/pkg</tt>. "
        "The two never touch each other's files.</p>"),
+    qa("What's in the DER/32 repositories?",
+       "<p><b>core</b>: <tt>lua</tt>, <tt>der32-hello</tt>. <b>extra</b>: <tt>htop</tt>, <tt>jq</tt>, "
+       "<tt>mg</tt> (a small Emacs), <tt>entr</tt>, <tt>nnn</tt>, <tt>tree</tt>, <tt>lua-hello</tt>, and the "
+       "important ones: <tt>sl</tt> and <tt>cmatrix</tt>. Everything else comes from NetBSD's packages via "
+       "<tt>pkgin</tt>. <tt>upkg search</tt> lists them all.</p>"),
     qa("Will NetBSD binaries run on DER/32?",
        "<p>They should. DER/32 keeps the NetBSD 10 ABI: same libc, same syscalls, same "
        "<tt>kern.osrelease</tt>.</p>"),
@@ -257,7 +262,7 @@ cs = [
         ("upkg sync", "fetch and verify every enabled repository index (online + medium)"),
         ("upkg search lua", "search package names and descriptions"),
         ("upkg info lua", "installed and repository information"),
-        ("upkg install tree nnn", "install with dependencies (<tt>-n</tt>: dry run)"),
+        ("upkg install htop jq", "install with dependencies (<tt>-n</tt>: dry run)"),
         ("upkg install core/lua", "take the package from one repository only"),
         ("upkg install 'lua>=5.4'", "version constraint: <tt>&lt; &lt;= = &gt;= &gt;</tt>"),
         ("upkg upgrade", "upgrade everything that has a newer version"),
@@ -420,7 +425,7 @@ At least 4&nbsp;GiB.</li>
 <li><b>Swap</b> size.</li>
 <li><b>Root password</b>, and optionally a <b>user</b> (added to group <tt>wheel</tt>, so they can
 <tt>su</tt>).</li>
-<li><b>DHCP</b> and <b>XFCE</b> (yes/no each). There's no SSH question yet: SSH has a known bug in 0.1.</li>
+<li><b>DHCP</b>, <b>SSH server</b> and <b>XFCE</b> (yes/no each).</li>
 </ul>
 <p>Then it shows a summary and waits for you to type <tt>erase wd0</tt> (with your disk's name).
 Nothing touches any disk before that. After that it:</p>
@@ -473,7 +478,7 @@ $ make qemu-pc  # a window with screen and keyboard""")
     post("After the first boot", term("""
 der32# derfetch  # admire the tortoise
 der32# upkg sync  # DER/32 packages, from the website
-der32# upkg install tree nnn
+der32# upkg install htop jq mg
 der32# pkg_add pkgin  # NetBSD's binary packages
 der32# pkgin install vim git""")
          + '<p>More on the <a href="cheatsheet.html">cheat sheet</a>.</p>', icon="!"),
