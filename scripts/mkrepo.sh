@@ -58,9 +58,26 @@ recipe_value() { awk -v k="$2" '$1 == k { sub(/^[^ \t]+[ \t]+/, ""); print; exit
 # fetch_git_distfile RECIPE FILE: make a distfile from the recipe's
 # "#@git URL REF PREFIX" line as "git archive" of that ref, which is
 # reproducible byte for byte (the recipe's source_sha256 is checked after).
+# A "#@url URL" line instead names an upstream release tarball (one that
+# ships a generated configure); the distfile is that tarball decompressed
+# to plain tar, which is just as reproducible.
 fetch_git_distfile() {
+	u=$(awk '$1 == "#@url" { print $2; exit }' "$1")
+	if [ -n "$u" ]; then
+		echo "==> fetching ${2##*/} ($u)"
+		mkdir -p "${2%/*}"
+		case $u in
+		*.gz)	dc="gzip -dc" ;;
+		*.xz)	dc="xz -dc" ;;
+		*)	dc=cat ;;
+		esac
+		curl -sSLf "$u" | $dc > "$2.tmp" ||
+		    die "cannot fetch $u (network access to github.com needed)"
+		mv "$2.tmp" "$2"
+		return
+	fi
 	set -- "$1" "$2" $(awk '$1 == "#@git" { print $2, $3, $4; exit }' "$1")
-	[ $# -eq 5 ] || die "${2##*/} missing and $1 has no #@git line"
+	[ $# -eq 5 ] || die "${2##*/} missing and $1 has no #@git or #@url line"
 	echo "==> fetching ${2##*/} (git archive of $3 $4)"
 	t=$(mktemp -d)
 	git -c advice.detachedHead=false clone -q --depth 1 -b "$4" "$3" "$t/src" ||
@@ -95,7 +112,8 @@ build_port() {
 	[ "$(ls "$w/src" | wc -l)" -eq 1 ] && [ -d "$w/src/$(ls "$w/src")" ] &&
 	    sd=$w/src/$(ls "$w/src")
 	echo "==> $repo/$name $ver-$rel ($arch)"
-	(cd "$sd" && env -i PATH="$PATH" HOME="$w" \
+	(cd "$sd" && env -i PATH="$TOOLS/bin:$PATH" HOME="$w" \
+	    CONFIGURE_HOST=x86_64--netbsd \
 	    CC="$CROSSCC --sysroot=$SYSROOT" CFLAGS="-O2 -DPKGVERSION=\"$ver\"" \
 	    SRCDIR="$sd" DESTDIR="$w/dest" PREFIX=/usr/local PORTDIR="$port" \
 	    PKGNAME="$name" PKGVERSION="$ver" UPKG_ARCH="$ARCH" LC_ALL=C \
@@ -122,6 +140,12 @@ build_port core      "$ROOT/ports/core/lua"
 build_port extra     "$ROOT/ports/extra/lua-hello"
 build_port extra     "$ROOT/ports/extra/tree"
 build_port extra     "$ROOT/ports/extra/nnn"
+build_port extra     "$ROOT/ports/extra/sl"
+build_port extra     "$ROOT/ports/extra/cmatrix"
+build_port extra     "$ROOT/ports/extra/entr"
+build_port extra     "$ROOT/ports/extra/mg"
+build_port extra     "$ROOT/ports/extra/jq"
+build_port extra     "$ROOT/ports/extra/htop"
 # a newer der32-hello in the lowest-priority repository: exercises
 # repository priority and explicit repository selection on DER/32
 build_port community "$ROOT/ports/core/der32-hello" 1.1

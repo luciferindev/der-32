@@ -1,0 +1,10 @@
+name cmatrix
+version 2.0
+release 1
+description the Matrix, falling down your terminal
+license GPL-3.0-or-later
+maintainer DER/32 Project
+origin https://github.com/abishekvashok/cmatrix (tag v2.0)
+#@git https://github.com/abishekvashok/cmatrix v2.0 cmatrix-2.0
+source https://luciferindev.github.io/der-32/repo/distfiles/cmatrix-2.0.tar
+source_sha256 981a75f8291020d9f6632c6160ee3651f376bdf354373bea00506a220e355134

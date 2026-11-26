@@ -1,0 +1,13 @@
+# htop: autoconf, against the base system's curses. Unicode mode is off:
+# htop reaches into ncurses' private cchar_t layout, which NetBSD curses
+# does not share, so meters draw with ASCII. pkg-config is disabled so a
+# cross build cannot pick up the build host's ncurses.
+./configure ${CONFIGURE_HOST:+--host=$CONFIGURE_HOST} --prefix="$PREFIX" \
+    --mandir="$PREFIX/man" --disable-unicode PKG_CONFIG=false \
+    CURSES_CFLAGS= CURSES_LIBS="-lcurses -lterminfo" \
+    CC="${CC:-cc}" CFLAGS="${CFLAGS:--O2}"
+make -j4
+mkdir -p "$DESTDIR$PREFIX/bin" "$DESTDIR$PREFIX/man/man1" "$DESTDIR$PREFIX/share/doc/htop"
+install -m 755 htop "$DESTDIR$PREFIX/bin/htop"
+install -m 644 htop.1 "$DESTDIR$PREFIX/man/man1/htop.1"
+install -m 644 COPYING README AUTHORS "$DESTDIR$PREFIX/share/doc/htop/"

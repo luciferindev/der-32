@@ -1,0 +1,10 @@
+name mg
+version 20260719
+release 1
+description mg, OpenBSD's micro GNU Emacs-ish editor (portable release)
+license public-domain
+maintainer DER/32 Project
+origin https://github.com/hboetes/mg (tag 20260719)
+#@git https://github.com/hboetes/mg 20260719 mg-20260719
+source https://luciferindev.github.io/der-32/repo/distfiles/mg-20260719.tar
+source_sha256 a884a1eee8ce12eae915eb2070a9273467865640a548b4ebf8938740ad548a0d

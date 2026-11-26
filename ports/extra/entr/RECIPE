@@ -1,0 +1,10 @@
+name entr
+version 5.9
+release 1
+description run arbitrary commands when files change (kqueue native)
+license ISC
+maintainer DER/32 Project
+origin https://github.com/eradman/entr (tag 5.9)
+#@git https://github.com/eradman/entr 5.9 entr-5.9
+source https://luciferindev.github.io/der-32/repo/distfiles/entr-5.9.tar
+source_sha256 f4dc80bea7b10d1087bce83753012df703ffa236745bd2fb6400fd5c87070803

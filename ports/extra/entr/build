@@ -1,0 +1,7 @@
+# entr: kqueue is native here, so no compat sources (Makefile.bsd's
+# EXTRA_SRC is empty on NetBSD-family systems).
+${CC:-cc} ${CFLAGS:--O2} -DRELEASE=\"5.9\" -o entr entr.c status.c
+mkdir -p "$DESTDIR$PREFIX/bin" "$DESTDIR$PREFIX/man/man1" "$DESTDIR$PREFIX/share/doc/entr"
+install -m 755 entr "$DESTDIR$PREFIX/bin/entr"
+install -m 644 entr.1 "$DESTDIR$PREFIX/man/man1/entr.1"
+install -m 644 LICENSE README.md NEWS "$DESTDIR$PREFIX/share/doc/entr/"

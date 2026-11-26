@@ -1,0 +1,12 @@
+name htop
+version 3.5.3
+release 1
+description htop, the interactive process viewer
+license GPL-2.0-or-later
+maintainer DER/32 Project
+origin https://github.com/htop-dev/htop (release 3.5.3)
+# The distfile is the upstream release tarball (it ships configure),
+# xz-decompressed; scripts/mkrepo.sh makes it from this line:
+#@url https://github.com/htop-dev/htop/releases/download/3.5.3/htop-3.5.3.tar.xz
+source https://luciferindev.github.io/der-32/repo/distfiles/htop-3.5.3.tar
+source_sha256 98559bbeb2f4c05f2cd19abc22dc2e514fa14b1593b2a0e6df8a30e20b7b746e

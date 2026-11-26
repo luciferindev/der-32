@@ -1,6 +1,54 @@
 upkg-index 1
 repo der32-extra
-timestamp 1795238428
+timestamp 1795734350
+
+name cmatrix
+version 2.0
+release 1
+arch amd64
+description the Matrix, falling down your terminal
+license GPL-3.0-or-later
+maintainer DER/32 Project
+origin https://github.com/abishekvashok/cmatrix (tag v2.0)
+filename cmatrix-2.0-1-amd64.upkg
+size 21468
+sha256 27ba9707a6ed9e09875bf570e32659d58c0f83a5f1e2f97294d3615dcbcbb057
+
+name entr
+version 5.9
+release 1
+arch amd64
+description run arbitrary commands when files change (kqueue native)
+license ISC
+maintainer DER/32 Project
+origin https://github.com/eradman/entr (tag 5.9)
+filename entr-5.9-1-amd64.upkg
+size 17848
+sha256 8831672532f8f7dde1f8ec5cddc587f9aee09efc4b151885689a6dafae35df4d
+
+name htop
+version 3.5.3
+release 1
+arch amd64
+description htop, the interactive process viewer
+license GPL-2.0-or-later
+maintainer DER/32 Project
+origin https://github.com/htop-dev/htop (release 3.5.3)
+filename htop-3.5.3-1-amd64.upkg
+size 112660
+sha256 203e6ad391f5fb1a767c3299aaf0008cfa37a5526636502b30b7a5af607f5974
+
+name jq
+version 1.8.2
+release 1
+arch amd64
+description jq, sed for JSON
+license MIT
+maintainer DER/32 Project
+origin https://github.com/jqlang/jq (release jq-1.8.2)
+filename jq-1.8.2-1-amd64.upkg
+size 191088
+sha256 2e33f2a5038e1bd0ad549de5bde841d76e556a446df35514552f7dde74f41c42
 
 name lua-hello
 version 1.0
@@ -14,6 +62,18 @@ filename lua-hello-1.0-1-any.upkg
 size 604
 sha256 598039c344314de5c7d83cb10da9f617f1a52c1a3e2f2a7e6aca6cdae44bcef5
 
+name mg
+version 20260719
+release 1
+arch amd64
+description mg, OpenBSD's micro GNU Emacs-ish editor (portable release)
+license public-domain
+maintainer DER/32 Project
+origin https://github.com/hboetes/mg (tag 20260719)
+filename mg-20260719-1-amd64.upkg
+size 101632
+sha256 d8543c4714370c9a0f35738f02657e2d360203728b310ef7d7567d4d43a1780d
+
 name nnn
 version 5.1
 release 1
@@ -25,6 +85,18 @@ origin https://github.com/jarun/nnn (tag v5.1)
 filename nnn-5.1-1-amd64.upkg
 size 61952
 sha256 319f04d281fc06e5bf7a86c4ba0ea86aae9b78ef1f47eab2c8269e5f2e7c541c
+
+name sl
+version 5.02
+release 1
+arch amd64
+description sl, the steam locomotive you get for typing ls wrong
+license sl-license
+maintainer DER/32 Project
+origin https://github.com/mtoyoda/sl (tag 5.02)
+filename sl-5.02-1-amd64.upkg
+size 7072
+sha256 107569add2e9cc2e9640549e3e45c02083c525043f8914919b65f1c1720b434a
 
 name tree
 version 2.1.3

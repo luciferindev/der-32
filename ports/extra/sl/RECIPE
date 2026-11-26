@@ -1,0 +1,10 @@
+name sl
+version 5.02
+release 1
+description sl, the steam locomotive you get for typing ls wrong
+license sl-license
+maintainer DER/32 Project
+origin https://github.com/mtoyoda/sl (tag 5.02)
+#@git https://github.com/mtoyoda/sl 5.02 sl-5.02
+source https://luciferindev.github.io/der-32/repo/distfiles/sl-5.02.tar
+source_sha256 13f77fbcdfdef3b091091ad0b2d9c253b4fc3175a44a102c9a35f758a6da22aa

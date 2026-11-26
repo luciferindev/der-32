@@ -1,0 +1,6 @@
+# sl: one C file against the base system's curses.
+${CC:-cc} ${CFLAGS:--O2} -o sl sl.c -lcurses -lterminfo
+mkdir -p "$DESTDIR$PREFIX/bin" "$DESTDIR$PREFIX/man/man1" "$DESTDIR$PREFIX/share/doc/sl"
+install -m 755 sl "$DESTDIR$PREFIX/bin/sl"
+install -m 644 sl.1 "$DESTDIR$PREFIX/man/man1/sl.1"
+install -m 644 LICENSE README.md "$DESTDIR$PREFIX/share/doc/sl/"

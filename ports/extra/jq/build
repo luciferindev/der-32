@@ -1,0 +1,12 @@
+# jq: autoconf. Built without oniguruma (no regex builtins: test, match,
+# sub, gsub...) since DER/32 has no oniguruma port yet; decNumber is
+# vendored. CONFIGURE_HOST is set only when cross-building the repo.
+./configure ${CONFIGURE_HOST:+--host=$CONFIGURE_HOST} --prefix="$PREFIX" \
+    --mandir="$PREFIX/man" --without-oniguruma --disable-docs \
+    --disable-maintainer-mode --disable-shared --enable-static \
+    CC="${CC:-cc}" CFLAGS="${CFLAGS:--O2}"
+make -j4
+mkdir -p "$DESTDIR$PREFIX/bin" "$DESTDIR$PREFIX/man/man1" "$DESTDIR$PREFIX/share/doc/jq"
+install -m 755 jq "$DESTDIR$PREFIX/bin/jq"
+install -m 644 jq.1.prebuilt "$DESTDIR$PREFIX/man/man1/jq.1"
+install -m 644 COPYING README.md NEWS.md "$DESTDIR$PREFIX/share/doc/jq/"

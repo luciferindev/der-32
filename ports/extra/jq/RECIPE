@@ -1,0 +1,12 @@
+name jq
+version 1.8.2
+release 1
+description jq, sed for JSON
+license MIT
+maintainer DER/32 Project
+origin https://github.com/jqlang/jq (release jq-1.8.2)
+# The distfile is the upstream release tarball (it ships configure),
+# gunzipped; scripts/mkrepo.sh makes it from this line:
+#@url https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-1.8.2.tar.gz
+source https://luciferindev.github.io/der-32/repo/distfiles/jq-1.8.2.tar
+source_sha256 bbb9ab314674ca8c213665c66ff969388e901edc6c97438f60424f118daa772f

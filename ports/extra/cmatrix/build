@@ -1,0 +1,10 @@
+# cmatrix: one C file. The feature macros configure would find on
+# DER/32 are given directly; the Linux console font tools are left out.
+${CC:-cc} ${CFLAGS:--O2} -DEXCLUDE_CONFIG_H -DVERSION=\"2.0\" \
+    -DHAVE_SYS_IOCTL_H -DHAVE_UNISTD_H -DHAVE_TERMIOS_H \
+    -DHAVE_RESIZETERM -DHAVE_WRESIZE -DHAVE_USE_DEFAULT_COLORS \
+    -o cmatrix cmatrix.c -lcurses -lterminfo
+mkdir -p "$DESTDIR$PREFIX/bin" "$DESTDIR$PREFIX/man/man1" "$DESTDIR$PREFIX/share/doc/cmatrix"
+install -m 755 cmatrix "$DESTDIR$PREFIX/bin/cmatrix"
+install -m 644 cmatrix.1 "$DESTDIR$PREFIX/man/man1/cmatrix.1"
+install -m 644 COPYING README.md "$DESTDIR$PREFIX/share/doc/cmatrix/"
