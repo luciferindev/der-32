@@ -131,6 +131,16 @@ prefixes = usr/local
 builddir = $T/build
 EOF
 
+echo "== fresh system (no database yet)"
+fresh=$(mktemp -d)
+mkdir -p "$fresh/etc/upkg"
+: > "$fresh/etc/upkg/repos.conf"
+check "search without a database prints no error" \
+    sh -c "! '$UPKG_BIN' -r '$fresh' search x 2>&1 | grep -q 'cannot open database'"
+check "check without a database: nothing installed" \
+    sh -c "'$UPKG_BIN' -r '$fresh' check | grep -q 'no packages installed'"
+rm -rf "$fresh"
+
 echo "== easter eggs"
 check "upkg tortoise draws the tortoise in a hat" \
     sh -c "'$UPKG_BIN' tortoise | grep -q '_|___|_'"

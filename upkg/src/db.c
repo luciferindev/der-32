@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <time.h>
 
 #include <sqlite3.h>
@@ -77,6 +78,12 @@ db_open(struct config *cfg, struct db **out, int create)
 	char *path = path_join(cfg->dbdir, "upkg.db");
 	int flags = SQLITE_OPEN_READWRITE;
 
+	/* Read-only callers on a fresh system: no database is not an error. */
+	if (!create && access(path, F_OK) == -1 && errno == ENOENT) {
+		free(path);
+		free(d);
+		return -1;
+	}
 	if (create) {
 		if (mkdir_p(cfg->dbdir, 0755) == -1) {
 			free(path);

@@ -367,8 +367,10 @@ cmd_check(struct config *cfg, int argc, char **argv)
 	size_t n, i, j;
 	int bad = 0, k;
 
-	if (db_open(cfg, &db, 0) == -1)
-		return 1;
+	if (db_open(cfg, &db, 0) == -1) {
+		puts(":: no packages installed");
+		return 0;
+	}
 	if (db_list_pkgs(db, &v, &n) == -1)
 		return 1;
 	for (i = 0; i < n; i++) {
