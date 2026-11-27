@@ -249,7 +249,7 @@ served by GitHub Pages from `site/repo/`:
 | name | url | priority |
 |---|---|---|
 | `der32-core` | `https://luciferindev.github.io/der-32/repo/0.1/amd64/core` | 120 |
-| `der32-extra` | `.../extra` (tree, nnn, jq, htop, mg, entr, sl, cmatrix, lua-hello) | 90 |
+| `der32-extra` | `.../extra` (nano, tree, nnn, jq, htop, mg, entr, sl, cmatrix, lua-hello) | 90 |
 | `der32-community` | `.../community` | 60 |
 
 They are signed with the DER/32 **release key**. Its public half ships in

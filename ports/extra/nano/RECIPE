@@ -1,0 +1,13 @@
+name nano
+version 9.3
+release 1
+description GNU nano, the friendly terminal editor (DER/32's default EDITOR)
+license GPL-3.0-or-later
+maintainer DER/32 Project
+origin https://git.savannah.gnu.org/git/nano.git (commit 9816cdf590440147a54537c3a18f9ef4e28a07a5, version 9.3 per configure.ac)
+# GNU's release servers aren't reachable from the DER/32 build host, so
+# the distfile is made from upstream git with ports/extra/nano/mkdist.sh
+# (nano's own autogen.sh, pinned gnulib) and published with the repo:
+#@url https://luciferindev.github.io/der-32/repo/distfiles/nano-9.3.tar
+source https://luciferindev.github.io/der-32/repo/distfiles/nano-9.3.tar
+source_sha256 b950f365dbb71a03b3e02d04370b7af7117e274b24327f7f1fd171945827302b

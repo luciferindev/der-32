@@ -52,6 +52,24 @@ awk '{ e[$1] = $0 } END { for (k in e) print e[k] }' "$DEST/METALOG" | sort |
 awk '$0 ~ /type=file/ { print $1 }' "$W/spec.in" > "$W/files"
 (cd "$DEST" && tar -cf - --no-recursion -T "$W/files") | (cd "$STAGE" && tar -xpf -)
 
+# ---------------------------------------------------------------- nano
+# DER/32's default editor, cross-built for i386 with the port's own
+# build script (the web demo has no package repository to install from).
+NANO=$W/nano-dest
+if [ ! -x "$NANO/usr/local/bin/nano" ]; then
+	d=$OUT/distfiles/nano-9.3.tar
+	[ -f "$d" ] || die "no $d: run 'scripts/build.sh repo' first"
+	rm -rf "$W/nano-build" "$NANO"; mkdir -p "$W/nano-build" "$NANO"
+	tar -C "$W/nano-build" -xf "$d"
+	(cd "$W/nano-build/nano-9.3" && env PATH="$TOOLS:$PATH" \
+	    CC="i486--netbsdelf-gcc --sysroot=$DEST" CFLAGS=-O2 \
+	    CONFIGURE_HOST=i486--netbsdelf DESTDIR="$NANO" PREFIX=/usr/local \
+	    sh -e "$ROOT/ports/extra/nano/build") > "$W/nano-build.log" 2>&1 ||
+	    die "building nano failed (see $W/nano-build.log)"
+	"$TOOLS/i486--netbsdelf-strip" "$NANO/usr/local/bin/nano"
+fi
+(cd "$NANO" && tar -cf - .) | (cd "$STAGE" && tar -xf -)
+
 # ---------------------------------------------------------------- overlay
 # The kernel without its symbol table: about 2 MB less, and ddb(4)
 # backtraces still show addresses.
@@ -124,12 +142,16 @@ rm -f "$STAGE/etc/master.passwd" "$STAGE/etc/passwd" "$STAGE/etc/pwd.db" "$STAGE
 cp "$W/master.passwd" "$STAGE/etc/master.passwd"
 "$TOOLS/nbpwd_mkdb" -p -d "$STAGE" "$STAGE/etc/master.passwd"
 
+# root's .profile from the source tree (EDITOR=nano, patch 0017), so
+# the demo matches current DER/32 even if this i386 DESTDIR is older
+cp "$ROOT/src/etc/root/dot.profile" "$STAGE/root/.profile"
+
 cat >> "$STAGE/etc/motd" <<'EOF'
 
   This is DER/32 running entirely in your browser (v86, 32-bit PC).
   Nothing leaves this tab, and a reload gives you a fresh machine.
 
-  Try:  derfetch   upkg tortoise   uname -a   ls /usr/bin | wc -l
+  Try:  derfetch   upkg tortoise   uname -a   nano /etc/motd
 
 EOF
 
@@ -137,7 +159,7 @@ EOF
 # METALOG entries we kept, plus the overlay files, all owned by root.
 {
 	echo "/set uname=root gname=wheel"	# METALOG's links carry no owner
-	grep -Ev '^\./(netbsd|boot|boot\.cfg|etc/(fstab|rc\.conf|ttys|master\.passwd|passwd|pwd\.db|spwd\.db|motd)) ' "$W/spec.in"
+	grep -Ev '^\./(netbsd|boot|boot\.cfg|etc/(fstab|rc\.conf|ttys|master\.passwd|passwd|pwd\.db|spwd\.db|motd)|root/\.profile) ' "$W/spec.in"
 	echo "./netbsd type=file uname=root gname=wheel mode=0444"
 	echo "./boot type=file uname=root gname=wheel mode=0444"
 	echo "./boot.cfg type=file uname=root gname=wheel mode=0644"
@@ -145,6 +167,14 @@ EOF
 		echo "./etc/$f type=file uname=root gname=wheel mode=0644"
 	done
 	echo "./etc/master.passwd type=file uname=root gname=wheel mode=0600"
+	(cd "$NANO" && find . -mindepth 1 | sort | while read -r f; do
+		grep -q "^$f " "$W/spec.in" && continue	# already in the base spec
+		if [ -L "$f" ]; then echo "$f type=link uname=root gname=wheel mode=0755 link=$(readlink "$f")"
+		elif [ -d "$f" ]; then echo "$f type=dir uname=root gname=wheel mode=0755"
+		elif [ -x "$f" ]; then echo "$f type=file uname=root gname=wheel mode=0555"
+		else echo "$f type=file uname=root gname=wheel mode=0444"; fi
+	done)
+	echo "./root/.profile type=file uname=root gname=wheel mode=0644"
 	echo "./etc/spwd.db type=file uname=root gname=wheel mode=0600"
 } > "$W/spec"
 # directories the trimmed spec still needs (mount points etc.)

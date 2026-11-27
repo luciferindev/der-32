@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DER/32-Project <der32@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 20:34:17 -0700
+Subject: [PATCH 17/17] etc: nano is the default EDITOR when installed
+
+DER/32 preinstalls nano. root's and new users' .profile set EDITOR to it,
+and fall back to vi when it's absent. vi stays in the base system.
+---
+ etc/root/dot.profile |  7 +++++++
+ etc/skel/dot.profile | 13 ++++++++-----
+ 2 files changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/etc/root/dot.profile b/etc/root/dot.profile
+index e281519033bdc379e186f86a6d27a69763e5ed05..e5a61b96d90a673a252a9d62088a6728c9abc9a5 100644
+--- a/etc/root/dot.profile
++++ b/etc/root/dot.profile
+@@ -14,6 +14,13 @@ esac
+ 
+ export BLOCKSIZE=1k
+ 
++# DER/32: nano when it's installed (it is by default), vi otherwise
++if [ -x /usr/local/bin/nano ]; then
++	export EDITOR=/usr/local/bin/nano
++else
++	export EDITOR=vi
++fi
++
+ export HOST="$(hostname)"
+ 
+ umask 022
+diff --git a/etc/skel/dot.profile b/etc/skel/dot.profile
+index 9d952ab2d2069f8868ccb162855ac9c1d1049abd..c204eee2fa2174047def227d9966d212da5cdc47 100644
+--- a/etc/skel/dot.profile
++++ b/etc/skel/dot.profile
+@@ -9,11 +9,14 @@
+ # See sh(1) for details.
+ #
+ 
+-# Set your editor. Default to explicitly setting vi, as otherwise some
+-# software will run ed and other software will fail. Can be set to
+-# emacs or nano or whatever other editor you may prefer, but of course
+-# those editors must be installed before you can use them.
+-export EDITOR=vi
++# Set your editor. DER/32 ships nano (upkg install nano) and uses it
++# when it's there; vi otherwise, rather than leaving EDITOR unset (some
++# software would then run ed, and other software would fail).
++if [ -x /usr/local/bin/nano ]; then
++	export EDITOR=/usr/local/bin/nano
++else
++	export EDITOR=vi
++fi
+ 
+ # vi settings: set show-match auto-indent always-redraw shift-width=4
+ #export EXINIT="se sm ai redraw sw=4"

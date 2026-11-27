@@ -1,0 +1,21 @@
+# nano: autoconf, against the base system's curses (which has the wide
+# character API, so UTF-8 works). Only lib/ and src/ are built: the HTML
+# manual needs groff; the man pages ship prebuilt.
+# The distfile comes from git, so it has the release script that tells
+# configure "this is a git checkout" (version string from git describe,
+# which would pick up any enclosing repository). Release tarballs don't.
+rm -f roll-a-release.sh
+./configure ${CONFIGURE_HOST:+--host=$CONFIGURE_HOST} --prefix="$PREFIX" \
+    --mandir="$PREFIX/man" --sysconfdir=/etc --disable-nls PKG_CONFIG=false \
+    CC="${CC:-cc}" CFLAGS="${CFLAGS:--O2}"
+make -j4 -C lib
+make -j4 -C src
+mkdir -p "$DESTDIR$PREFIX/bin" "$DESTDIR$PREFIX/man/man1" "$DESTDIR$PREFIX/man/man5" \
+    "$DESTDIR$PREFIX/share/nano" "$DESTDIR$PREFIX/share/doc/nano"
+install -m 755 src/nano "$DESTDIR$PREFIX/bin/nano"
+# no rnano link: it's just "nano -R", and the media builder's pax (on a
+# Linux build host) can't copy symlinks with permissions
+install -m 644 doc/nano.1 "$DESTDIR$PREFIX/man/man1/"
+install -m 644 doc/nanorc.5 "$DESTDIR$PREFIX/man/man5/"
+install -m 644 syntax/*.nanorc "$DESTDIR$PREFIX/share/nano/"
+install -m 644 doc/sample.nanorc COPYING README "$DESTDIR$PREFIX/share/doc/nano/"

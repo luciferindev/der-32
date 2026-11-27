@@ -203,7 +203,7 @@ faq = [
        "The two never touch each other's files.</p>"),
     qa("What's in the DER/32 repositories?",
        "<p><b>core</b>: <tt>lua</tt>, <tt>der32-hello</tt>. <b>extra</b>: <tt>htop</tt>, <tt>jq</tt>, "
-       "<tt>mg</tt> (a small Emacs), <tt>entr</tt>, <tt>nnn</tt>, <tt>tree</tt>, <tt>lua-hello</tt>, and the "
+       "<tt>nano</tt> (preinstalled, and the default <tt>EDITOR</tt>), <tt>mg</tt> (a small Emacs), <tt>entr</tt>, <tt>nnn</tt>, <tt>tree</tt>, <tt>lua-hello</tt>, and the "
        "important ones: <tt>sl</tt> and <tt>cmatrix</tt>. Everything else comes from NetBSD's packages via "
        "<tt>pkgin</tt>. <tt>upkg search</tt> lists them all.</p>"),
     qa("Will NetBSD binaries run on DER/32?",
@@ -310,7 +310,7 @@ cs = [
     ]), icon="S", anchor="c-sys"),
 
     post("Services (rc.d)", ref([
-        ("vi /etc/rc.conf", "turn services on and off: <tt>cron=YES</tt>"),
+        ("nano /etc/rc.conf", "turn services on and off: <tt>cron=YES</tt> (vi is there too)"),
         ("service cron restart", "control a service now (also <tt>start</tt>, <tt>stop</tt>, <tt>status</tt>)"),
         ("service -l", "list every rc.d script"),
         ("service ntpd onestart", "start once without enabling it in rc.conf"),

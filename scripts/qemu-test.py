@@ -301,14 +301,16 @@ try:
               "cd /tmp && upkg build der32-hello 2>&1 | tail -1",
               rx=r"built der32-hello-1\.0-1-amd64\.upkg", timeout=600)
     check_cmd("upkg remove + autoremove", "upkg remove lua-hello der32-hello >/dev/null "
-              "&& upkg autoremove >/dev/null && upkg list | wc -l", want="0")
+              "&& upkg autoremove >/dev/null && upkg list | wc -l", want="1")  # nano stays
     check_cmd("removed files are gone", "test ! -e /usr/local/bin/lua && echo clean",
               want="clean")
 
     # the rest of 'extra', from the medium's repository copy
     check_cmd("upkg install htop jq mg entr sl cmatrix",
               "upkg install htop jq mg entr sl cmatrix >/dev/null && upkg list | wc -l",
-              want="6", timeout=600)
+              want="7", timeout=600)
+    check_cmd("nano is preinstalled", "nano --version | head -1", rx=r"GNU nano, version 9\.3")
+    check_cmd("EDITOR is nano", "echo $EDITOR", want="/usr/local/bin/nano")
     check_cmd("jq runs", "echo '{\"a\":[1,2]}' | jq -M -c .a", want="[1,2]")
     check_cmd("htop runs", "htop --version | head -1", rx=r"^htop 3\.5\.3")
     check_cmd("cmatrix runs", "cmatrix -V | head -1", rx=r"version 2\.0")
