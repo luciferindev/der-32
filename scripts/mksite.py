@@ -25,8 +25,11 @@ SITE = os.path.join(ROOT, "site")
 URL = "https://luciferindev.github.io/der-32/"
 GH = "https://github.com/luciferindev/der-32"
 
+DEMO = "https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ"
+
 TABS = [
     ("index.html", "Home"),
+    (DEMO, "Try it"),
     ("index.html#news", "News"),
     ("install.html", "Install"),
     ("faq.html", "FAQ"),
@@ -466,8 +469,9 @@ DHCP=yes XFCE=no""")
          + '<p>Details: <a href="man-der32-install.8.html">der32-install(8)</a>. This is how the '
            "automated tests install DER/32 on every build.</p>", icon="U"),
 
-    post("C. No install: just run it", "<p>The disk images are a ready-made system. In QEMU on the "
-         "build host:</p>"
+    post("C. No install: just run it", "<p>Quickest: <a href=\"" + DEMO + "\">boot it in your browser</a> "
+         "(an i386 build in the v86 emulator; log in as <tt>root</tt>). For the real amd64 system, the disk "
+         "images are ready-made. In QEMU on the build host:</p>"
          + term("""
 $ make qemu  # serial console on this terminal; Ctrl-A X quits
 $ make qemu-pc  # a window with screen and keyboard""")
@@ -565,6 +569,9 @@ page("404.html", "Not found", "", post(
 # ---------------------------------------------------------------- RSS
 
 NEWS = [
+    ("Boot DER/32 in your browser", DEMO, "Thu, 26 Nov 2026 19:00:00 -0700",
+     "A real DER/32 kernel and userland boot in a browser tab via the v86 emulator (an i386 build). "
+     "Also: SSH works again, and htop, jq, mg, entr, sl and cmatrix are in the repositories."),
     ("Genesis gets an installer, UEFI, and XFCE", "index.html#news", "Sat, 21 Nov 2026 02:55:00 -0700",
      "der32-install sets up a GPT disk that boots from BIOS and UEFI, with users, time zone and an "
      "optional XFCE desktop. Online upkg repositories, a forced first-login password change and a "
@@ -577,7 +584,7 @@ NEWS = [
      "as a live ISO."),
 ]
 items = "\n".join(
-    f"  <item>\n    <title>{html.escape(t)}</title>\n    <link>{URL}{l}</link>\n"
+    f"  <item>\n    <title>{html.escape(t)}</title>\n    <link>{l if l.startswith('http') else URL + l}</link>\n"
     f"    <guid isPermaLink=\"false\">der32-{i}</guid>\n    <pubDate>{d}</pubDate>\n"
     f"    <description>{html.escape(x)}</description>\n  </item>"
     for i, (t, l, d, x) in zip(range(len(NEWS), 0, -1), NEWS))

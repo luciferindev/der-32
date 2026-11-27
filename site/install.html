@@ -34,6 +34,7 @@
 
 <div id="tabs">
   <a href="index.html">Home</a>
+  <a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ">Try it</a>
   <a href="index.html#news">News</a>
   <a class="on" href="install.html">Install</a>
   <a href="faq.html">FAQ</a>
@@ -50,6 +51,7 @@
 
 <div id="side">
   <div class="box"><h3>:: Navigation</h3><div class="in"><ul>
+    <li><a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ"><b>Try it in your browser</b></a></li>
     <li><a href="index.html#news">Latest news</a></li>
     <li><a href="install.html">Install guide</a></li>
     <li><a href="faq.html">FAQ</a></li>
@@ -143,7 +145,7 @@ USERNAME=alice
 USER_PWHASH=&#x27;$argon2id$v=19$...&#x27;
 DHCP=yes XFCE=no</div><p>Details: <a href="man-der32-install.8.html">der32-install(8)</a>. This is how the automated tests install DER/32 on every build.</p></div></div>
 <a id="tryit"></a>
-<div class="post"><div class="t"><span class="ico">C</span> C. No install: just run it</div><div class="b"><p>The disk images are a ready-made system. In QEMU on the build host:</p><div class="term"><span class="p">$</span> make qemu  <span class="c"># serial console on this terminal; Ctrl-A X quits</span>
+<div class="post"><div class="t"><span class="ico">C</span> C. No install: just run it</div><div class="b"><p>Quickest: <a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ">boot it in your browser</a> (an i386 build in the v86 emulator; log in as <tt>root</tt>). For the real amd64 system, the disk images are ready-made. In QEMU on the build host:</p><div class="term"><span class="p">$</span> make qemu  <span class="c"># serial console on this terminal; Ctrl-A X quits</span>
 <span class="p">$</span> make qemu-pc  <span class="c"># a window with screen and keyboard</span></div><p>On first login with <tt>root</tt> / <tt>der32</tt>, the disk images make you choose a new root password. The live ISO and the USB installer don't, because they're throwaway systems.</p></div></div>
 <div class="post"><div class="t"><span class="ico">!</span> After the first boot</div><div class="b"><div class="term"><span class="p">der32#</span> derfetch  <span class="c"># admire the tortoise</span>
 <span class="p">der32#</span> upkg sync  <span class="c"># DER/32 packages, from the website</span>

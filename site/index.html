@@ -34,6 +34,7 @@
 
 <div id="tabs">
   <a class="on" href="index.html">Home</a>
+  <a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ">Try it</a>
   <a href="index.html#news">News</a>
   <a href="install.html">Install</a>
   <a href="faq.html">FAQ</a>
@@ -45,12 +46,13 @@
   <a href="https://github.com/luciferindev/der-32/issues">Bugs</a>
   <a href="https://github.com/luciferindev/der-32">Source</a>
 </div>
-<div id="ticker"><b class="blink">NEW!</b> <a href="propaganda.html">Propaganda posters</a> from the Ministry of Tortoise Information. A real installer: <tt>der32-install</tt>, BIOS + UEFI, optional XFCE. Online package repos. The tortoise got slimmer.</div>
+<div id="ticker"><b class="blink">NEW!</b> <a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ">Boot DER/32 in your browser</a>, no install. SSH works. New packages: <tt>htop</tt>, <tt>jq</tt>, <tt>mg</tt>, <tt>entr</tt>, <tt>sl</tt>, <tt>cmatrix</tt>. <a href="propaganda.html">Propaganda</a> from the Ministry of Tortoise Information.</div>
 
 <div id="cols">
 
 <div id="side">
   <div class="box"><h3>:: Navigation</h3><div class="in"><ul>
+    <li><a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ"><b>Try it in your browser</b></a></li>
     <li><a href="index.html#news">Latest news</a></li>
     <li><a href="install.html">Install guide</a></li>
     <li><a href="faq.html">FAQ</a></li>
@@ -112,6 +114,29 @@ login: <span class="w">root</span>
   </div>
 
   <a id="news"></a>
+  <div class="post">
+    <div class="t"><span class="ico">N</span> Boot DER/32 in your browser</div>
+    <div class="meta">Posted by <b>luciferindev</b> on Thursday, November 26, 2026 &middot; Topic: Releases</div>
+    <div class="b">
+      <p>No QEMU, no USB stick: <a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ">press Power on</a> and a real DER/32 kernel and
+      userland boot on an emulated PC inside the tab, in about half a minute. Log in as <tt>root</tt>
+      and try <tt>derfetch</tt>. It runs in <a href="https://github.com/copy/v86">v86</a>, which only
+      does 32-bit PCs, so it's an i386 build of the same tree with a trimmed userland and no network.
+      Everything stays in your browser; reload for a fresh machine.</p>
+      <div class="term"><span class="p">der32-web#</span> uname -sm
+DER32 i386</div>
+      <ul>
+        <li><b>SSH works.</b> Loading any SSH key used to hang because of a NetBSD 10 header bug
+        (the fortify wrapper for <tt>read</tt> jumped to itself). Fixed in patch 0015; the installer asks
+        about SSH again.</li>
+        <li>New in the <b>extra</b> repository: <tt>htop</tt>, <tt>jq</tt>, <tt>mg</tt>, <tt>entr</tt>,
+        and the essentials, <tt>sl</tt> and <tt>cmatrix</tt>.</li>
+        <li><tt>upkg search</tt> on a fresh system no longer complains about a missing database.</li>
+      </ul>
+    </div>
+    <div class="f"><a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ">Boot it now...</a></div>
+  </div>
+
   <div class="post">
     <div class="t"><span class="ico">N</span> Genesis gets an installer, UEFI, and XFCE</div>
     <div class="meta">Posted by <b>luciferindev</b> on Saturday, November 21, 2026 &middot; Topic: Releases</div>

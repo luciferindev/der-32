@@ -6,6 +6,13 @@
   <description>News from the DER/32 project, a NetBSD-derived UNIX.</description>
   <language>en</language>
   <item>
+    <title>Boot DER/32 in your browser</title>
+    <link>https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ</link>
+    <guid isPermaLink="false">der32-4</guid>
+    <pubDate>Thu, 26 Nov 2026 19:00:00 -0700</pubDate>
+    <description>A real DER/32 kernel and userland boot in a browser tab via the v86 emulator (an i386 build). Also: SSH works again, and htop, jq, mg, entr, sl and cmatrix are in the repositories.</description>
+  </item>
+  <item>
     <title>Genesis gets an installer, UEFI, and XFCE</title>
     <link>https://luciferindev.github.io/der-32/index.html#news</link>
     <guid isPermaLink="false">der32-3</guid>
