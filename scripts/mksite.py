@@ -140,8 +140,12 @@ faq = [
        "BSD init and rc.d, POSIX <tt>sh</tt> and FFS. Linux is only the <i>build host</i>. It's very good at "
        "compiling BSD.</p>"),
     qa("Is it GNU-free?",
-       "<p>No, and that's on purpose. Like NetBSD, the base system ships GCC and binutils as its compiler "
-       "toolchain. Everything else in base is BSD-licensed.</p>"),
+       "<p>The userland is. <tt>grep</tt> is BSD grep, <tt>diff</tt> and <tt>diff3</tt> come from FreeBSD, "
+       "<tt>bc</tt> is Gavin Howard's, <tt>ntpd</tt> is OpenNTPD, the editor is <tt>ee</tt>, and the GNU "
+       "gettext tools, texinfo, RCS, CVS and lvm2 aren't built. "
+       "The image test checks it: no program outside the compiler toolchain carries GNU or FSF code. "
+       "The toolchain itself is still GCC and binutils, the same deal as Alpine Linux, whose userland is "
+       "BusyBox but whose compiler is GCC. The C library, the kernel and everything else are BSD.</p>"),
     qa("Why not just run NetBSD?",
        "<p>For a production machine, you probably should. DER/32 is a derivative: it pins one "
        "<tt>netbsd-10</tt> commit, adds a small patch series (its own identity, kernel config, images, "
@@ -203,7 +207,7 @@ faq = [
        "The two never touch each other's files.</p>"),
     qa("What's in the DER/32 repositories?",
        "<p><b>core</b>: <tt>lua</tt>, <tt>der32-hello</tt>. <b>extra</b>: <tt>htop</tt>, <tt>jq</tt>, "
-       "<tt>nano</tt> (preinstalled, and the default <tt>EDITOR</tt>), <tt>mg</tt> (a small Emacs), <tt>entr</tt>, <tt>nnn</tt>, <tt>tree</tt>, <tt>lua-hello</tt>, and the "
+       "<tt>mg</tt> (a small Emacs), <tt>entr</tt>, <tt>nnn</tt>, <tt>tree</tt>, <tt>lua-hello</tt>, and the "
        "important ones: <tt>sl</tt> and <tt>cmatrix</tt>. Everything else comes from NetBSD's packages via "
        "<tt>pkgin</tt>. <tt>upkg search</tt> lists them all.</p>"),
     qa("Will NetBSD binaries run on DER/32?",
@@ -310,7 +314,7 @@ cs = [
     ]), icon="S", anchor="c-sys"),
 
     post("Services (rc.d)", ref([
-        ("nano /etc/rc.conf", "turn services on and off: <tt>cron=YES</tt> (vi is there too)"),
+        ("ee /etc/rc.conf", "turn services on and off: <tt>cron=YES</tt> (ee is the easy editor; vi is there too)"),
         ("service cron restart", "control a service now (also <tt>start</tt>, <tt>stop</tt>, <tt>status</tt>)"),
         ("service -l", "list every rc.d script"),
         ("service ntpd onestart", "start once without enabling it in rc.conf"),

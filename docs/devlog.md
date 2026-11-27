@@ -368,3 +368,41 @@ What it took:
 * `conf/mk.conf` sets `MKX11=yes`, which beats `build.sh -V`, so the i386
   build gets its own copy with `MKX11=no`. `MKKERBEROS=no` breaks BIND's
   libdns in this tree; it stays on.
+
+## No GNU userland
+
+"Do what Alpine does": Alpine has no GNU *userland* (BusyBox on musl),
+but its toolchain is still GCC and binutils. Same deal here. DER/32's
+equivalent of BusyBox is the BSD userland, which was already mostly not
+GNU; what was left:
+
+| was (GNU or GNU-derived) | now | from |
+|---|---|---|
+| GNU grep | BSD grep (`MKBSDGREP=yes`) | NetBSD's own tree |
+| GNU diff, diff3 | diff, diff3 | FreeBSD (BSD; diff originally OpenBSD's) |
+| GNU bc (FSF code, relicensed BSD for NetBSD) | Gavin Howard's bc 7.1.0 | FreeBSD's contrib/bc |
+| ntp (every program links GNU AutoGen's libopts) | OpenNTPD 7.9p1 | openntpd-portable |
+| GNU nano as EDITOR | ee, the easy editor | FreeBSD's contrib/ee |
+| GNU gettext tools, texinfo, RCS, send-pr | gone | |
+| CVS, lvm2 | gone (`MKCVS=no`, `MKLVM=no`) | |
+
+GCC, binutils and their runtime libraries (libgcc, libstdc++) stay.
+`scripts/check-nognu.sh` (run by `scripts/test.sh build`) scans every
+program in the base system and fails if anything outside the toolchain
+carries FSF or GNU GPL text.
+
+Porting notes. FreeBSD's diff/diff3 needed a small compat layer: no-op
+Capsicum, an `fdscandir(3)`, C23 `<stdckdint.h>` on GCC 10, and process
+descriptors (`pdfork`/`pdwait`) turned back into plain pids; libdiff's
+Myers/patience modes aren't carried. ee needed `fixterm()` mapped to
+`reset_prog_mode()`. OpenNTPD built from its portable tree on the first
+try; HTTPS constraints are off (no libtls in base), and it drops
+privileges to NetBSD's existing `ntpd` user. In the set lists, the GNU
+files are marked obsolete so postinstall removes them on upgrade, except
+`/etc/ntp.conf`, which is user configuration and is just dropped.
+
+Things that went away with them: `ident` (RCS), `msgfmt`/`xgettext`
+(gettext tools: building software with NLS needs them from pkgsrc), and
+`ntpdate`/`ntpq`/`sntp`. pico, the editor nano clones, would have been
+the funnier Alpine answer (it's from Alpine the mail client), but its
+source wasn't reachable from the build host.

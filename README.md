@@ -21,6 +21,10 @@ login:
 * Traditional Unix: BSD `init` + `rc.d`, POSIX `/bin/sh`, FFS, plain-text
   configuration, text console. No systemd, no service manager, no
   mandatory GUI.
+* **No GNU userland.** BSD grep, FreeBSD's diff/diff3, Gavin Howard's bc,
+  OpenNTPD, and `ee` as the default editor. Like Alpine, the compiler
+  toolchain is still GCC + binutils; `scripts/check-nognu.sh` enforces the
+  rest.
 * `uname -s` → `DER32`, the kernel version string `DER/32 0.1 GENESIS`, and
   `sysctl kern.der32.*` are all implemented in the kernel build, not
   patched-in strings.

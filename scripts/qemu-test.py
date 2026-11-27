@@ -301,16 +301,31 @@ try:
               "cd /tmp && upkg build der32-hello 2>&1 | tail -1",
               rx=r"built der32-hello-1\.0-1-amd64\.upkg", timeout=600)
     check_cmd("upkg remove + autoremove", "upkg remove lua-hello der32-hello >/dev/null "
-              "&& upkg autoremove >/dev/null && upkg list | wc -l", want="1")  # nano stays
+              "&& upkg autoremove >/dev/null && upkg list | wc -l", want="0")
     check_cmd("removed files are gone", "test ! -e /usr/local/bin/lua && echo clean",
               want="clean")
 
     # the rest of 'extra', from the medium's repository copy
     check_cmd("upkg install htop jq mg entr sl cmatrix",
               "upkg install htop jq mg entr sl cmatrix >/dev/null && upkg list | wc -l",
-              want="7", timeout=600)
-    check_cmd("nano is preinstalled", "nano --version | head -1", rx=r"GNU nano, version 9\.3")
-    check_cmd("EDITOR is nano", "echo $EDITOR", want="/usr/local/bin/nano")
+              want="6", timeout=600)
+    check_cmd("EDITOR is ee, which is in base", "echo $EDITOR; command -v ee", want="ee\n/usr/bin/ee")
+
+    # no GNU userland: the BSD replacements work
+    check_cmd("grep is BSD grep", "grep -V 2>&1 | head -1", rx=r"BSD grep")
+    check_cmd("diff (FreeBSD) makes a unified diff",
+              "printf 'a\\nb\\n' > /tmp/d1; printf 'a\\nc\\n' > /tmp/d2; diff -u /tmp/d1 /tmp/d2 | tail -2",
+              want="-b\n+c", status=0)
+    check_cmd("diff3 (FreeBSD) merges non-overlapping edits",
+              "printf 'a\\nb\\nc\\n' > /tmp/o; printf 'A\\nb\\nc\\n' > /tmp/m; printf 'a\\nb\\nC\\n' > /tmp/y; "
+              "diff3 -m /tmp/m /tmp/o /tmp/y | tr '\\n' ' '", want="A b C")
+    check_cmd("bc (Gavin Howard's) computes", "echo '2^64; scale=5; 4*a(1)' | bc -l",
+              want="18446744073709551616\n3.14156")
+    check_cmd("ntpd is OpenNTPD and the config parses", "ntpd -n 2>&1",
+              rx=r"configuration OK")
+    check_cmd("no GNU tools left behind",
+              "for p in rcs ci co makeinfo install-info msgfmt xgettext send-pr lvm cvs ntpdate ntpq sntp; "
+              "do command -v $p; done | wc -l", want="0")
     check_cmd("jq runs", "echo '{\"a\":[1,2]}' | jq -M -c .a", want="[1,2]")
     check_cmd("htop runs", "htop --version | head -1", rx=r"^htop 3\.5\.3")
     check_cmd("cmatrix runs", "cmatrix -V | head -1", rx=r"version 2\.0")

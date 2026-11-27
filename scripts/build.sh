@@ -213,17 +213,6 @@ do_image() {
 		done
 		cp -R "$OUT/repos/distfiles" "$extra/usr/share/upkg/"
 		cp "$OUT/keys/der32-test.pub" "$extra/etc/upkg/keys/"
-		# nano comes preinstalled (DER/32's default EDITOR); the file is
-		# this build's own package, so no repository signature is needed
-		[ -x "$ROOT/upkg/upkg" ] || make -C "$ROOT/upkg" >/dev/null
-		nano=$(ls "$OUT/repos/extra"/nano-*.upkg 2>/dev/null | tail -1)
-		if [ -n "$nano" ]; then
-			"$ROOT/upkg/upkg" -r "$extra" install --allow-unsigned "$nano" >/dev/null ||
-			    die "preinstalling nano failed"
-			rm -f "$extra/var/lib/upkg/lock"
-		else
-			warn "no nano package in out/repos/extra; image will only have vi"
-		fi
 	else
 		warn "no test repositories (run 'make repo'); image will have none"
 	fi

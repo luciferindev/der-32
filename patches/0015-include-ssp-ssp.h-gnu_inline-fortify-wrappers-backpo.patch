@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Thu, 26 Nov 2026 15:05:15 -0700
-Subject: [PATCH 15/17] include/ssp/ssp.h: gnu_inline fortify wrappers
+Subject: [PATCH 15/23] include/ssp/ssp.h: gnu_inline fortify wrappers
  (backport)
 
 With _FORTIFY_SOURCE, each wrapped libc function is a static inline of

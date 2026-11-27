@@ -373,15 +373,6 @@ echo "$HOSTNAME" > "$TARGET/etc/myname"
 # chroot helper: the new system's own tools, with its own /dev.
 inroot() { chroot "$TARGET" /usr/bin/env -i PATH=/sbin:/usr/sbin:/bin:/usr/bin:/usr/pkg/sbin:/usr/pkg/bin HOME=/root TERM="${TERM:-vt100}" "$@"; }
 
-# nano, DER/32's default editor, from the medium's own package repository
-# (the online ones may be unreachable; their sync errors go to the log)
-if [ -d "$TARGET/usr/share/upkg/repos/extra" ]; then
-	step "Installing nano"
-	inroot upkg sync >> "$LOG" 2>&1 || :
-	if inroot upkg install nano >> "$LOG" 2>&1; then echo "done"
-	else echo "failed (see $LOG); vi is still there"; fi
-fi
-
 run inroot usermod -p "$ROOT_PWHASH" root
 if [ -n "$USERNAME" ]; then
 	run inroot useradd -m -G wheel -s /bin/sh "$USERNAME"

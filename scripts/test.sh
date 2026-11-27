@@ -61,6 +61,7 @@ t_build() {
 	ck "image has a GPT (BIOS + UEFI boot)" \
 	    sh -c "[ \"\$(dd if='$IMG' bs=1 skip=512 count=8 2>/dev/null)\" = 'EFI PART' ]"
 	ck "userland: der32-install in base" test -x "$OUT/destdir/usr/sbin/der32-install"
+	ck "userland: no GNU code outside the toolchain" sh "$ROOT/scripts/check-nognu.sh"
 	ck "userland: X11 server built"   test -x "$OUT/destdir/usr/X11R7/bin/Xorg"
 	for s in xbase xcomp xetc xfont xserver; do
 		ck "release sets: $s" test -f "$OUT/release/amd64/binary/sets/$s.tar.xz"

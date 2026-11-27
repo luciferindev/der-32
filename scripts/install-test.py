@@ -140,8 +140,7 @@ def boot_installed(tag, uefi):
         check_cmd(s, f"[{tag}] alice has a home and a password hash",
                   "test -d /home/alice && grep '^alice:' /etc/master.passwd | cut -d: -f2 | cut -c1",
                   want="$")
-        check_cmd(s, f"[{tag}] nano installed, and the EDITOR",
-                  "nano --version | head -1; echo $EDITOR", rx=r"GNU nano, version 9\.3\n/usr/local/bin/nano")
+        check_cmd(s, f"[{tag}] EDITOR is ee", "echo $EDITOR; command -v ee", want="ee\n/usr/bin/ee")
         check_cmd(s, f"[{tag}] sshd is running", "service sshd status", rx=r"^sshd is running as pid \d+")
         check_cmd(s, f"[{tag}] SSH keys load (ssh-keygen -y)",
                   "ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key | cut -c1-11", want="ssh-ed25519",

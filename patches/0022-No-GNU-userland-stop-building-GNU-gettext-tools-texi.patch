@@ -1,0 +1,1373 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DER/32-Project <der32@users.noreply.github.com>
+Date: Fri, 27 Nov 2026 13:40:06 -0700
+Subject: [PATCH 22/23] No GNU userland: stop building GNU gettext tools,
+ texinfo, RCS, send-pr
+
+external/gpl2 now builds only what knobs ask for (DER/32 turns off CVS and
+lvm2 and uses BSD grep). Set lists: GNU files marked obsolete so
+postinstall removes them on upgrade; new entries for ee, ntpctl,
+ntpd.conf. GCC and binutils remain, as on Alpine.
+---
+ distrib/sets/lists/base/mi  |  90 ++++++------
+ distrib/sets/lists/comp/mi  |  92 ++++++------
+ distrib/sets/lists/debug/mi |  67 ++++-----
+ distrib/sets/lists/etc/mi   |   4 +-
+ distrib/sets/lists/man/mi   | 279 +++++++++++++++++++-----------------
+ distrib/sets/lists/text/mi  |  18 +--
+ external/gpl2/Makefile      |   5 +-
+ 7 files changed, 289 insertions(+), 266 deletions(-)
+
+diff --git a/distrib/sets/lists/base/mi b/distrib/sets/lists/base/mi
+index 253e666704d40e3ebbfaf5d8e1b13cf1618050ac..0de96e81d692c1222e3f00aacca613248e94fc7a 100644
+--- a/distrib/sets/lists/base/mi
++++ b/distrib/sets/lists/base/mi
+@@ -565,12 +565,12 @@
+ ./usr/bin/chgrp					base-util-bin
+ ./usr/bin/chpass				base-util-bin
+ ./usr/bin/chsh					base-util-bin
+-./usr/bin/ci					base-rcs-bin
++./usr/bin/ci			base-obsolete		obsolete
+ ./usr/bin/cksum					base-util-bin
+ ./usr/bin/cleantags				base-util-bin
+ ./usr/bin/clear					base-util-bin
+ ./usr/bin/cmp					base-util-bin
+-./usr/bin/co					base-rcs-bin
++./usr/bin/co			base-obsolete		obsolete
+ ./usr/bin/col					base-util-bin
+ ./usr/bin/colcrt				base-util-bin
+ ./usr/bin/colrm					base-util-bin
+@@ -597,6 +597,8 @@
+ ./usr/bin/dns-sd				base-mdns-bin		mdns
+ ./usr/bin/dnsquery				base-obsolete	obsolete
+ ./usr/bin/du					base-util-bin
++./usr/bin/edit					base-util-bin
++./usr/bin/ee					base-util-bin
+ ./usr/bin/egrep					base-util-bin
+ ./usr/bin/eject					base-util-bin
+ ./usr/bin/ekermit				base-util-bin
+@@ -646,14 +648,14 @@
+ ./usr/bin/iasl					base-util-bin		acpi
+ ./usr/bin/iconv					base-util-bin
+ ./usr/bin/id					base-util-bin
+-./usr/bin/ident					base-util-bin
++./usr/bin/ident			base-obsolete		obsolete
+ ./usr/bin/indent				base-c-bin
+-./usr/bin/info					base-texinfo-bin
++./usr/bin/info			base-obsolete		obsolete
+ ./usr/bin/infocmp				base-util-bin
+ ./usr/bin/innetgr				base-nis-bin
+ ./usr/bin/install				base-util-bin
+-./usr/bin/install-info				base-texinfo-bin
+-./usr/bin/install-sid				base-gnats-bin
++./usr/bin/install-info			base-obsolete		obsolete
++./usr/bin/install-sid			base-obsolete		obsolete
+ ./usr/bin/ioctlprint				base-debug-bin
+ ./usr/bin/ipcrm					base-util-bin
+ ./usr/bin/ipcs					base-util-bin
+@@ -721,7 +723,7 @@
+ ./usr/bin/md4					base-util-bin
+ ./usr/bin/md5					base-util-bin
+ ./usr/bin/mdig					base-bind-bin
+-./usr/bin/merge					base-util-bin
++./usr/bin/merge			base-obsolete		obsolete
+ ./usr/bin/mesg					base-util-bin
+ ./usr/bin/midiplay				base-audio-bin
+ ./usr/bin/midirecord				base-audio-bin
+@@ -786,22 +788,23 @@
+ ./usr/bin/qsubst				base-util-bin
+ ./usr/bin/quota					base-util-bin
+ ./usr/bin/radioctl				base-audio-bin
+-./usr/bin/rcs					base-rcs-bin
+-./usr/bin/rcsclean				base-rcs-bin
+-./usr/bin/rcsdiff				base-rcs-bin
+-./usr/bin/rcsfreeze				base-rcs-bin
+-./usr/bin/rcslog				base-rcs-bin
+-./usr/bin/rcsmerge				base-rcs-bin
++./usr/bin/rcs			base-obsolete		obsolete
++./usr/bin/rcsclean			base-obsolete		obsolete
++./usr/bin/rcsdiff			base-obsolete		obsolete
++./usr/bin/rcsfreeze			base-obsolete		obsolete
++./usr/bin/rcslog			base-obsolete		obsolete
++./usr/bin/rcsmerge			base-obsolete		obsolete
+ ./usr/bin/rdist					base-netutil-bin
+ ./usr/bin/readlink				base-util-bin
+ ./usr/bin/realpath				base-util-bin
++./usr/bin/ree					base-util-bin
+ ./usr/bin/renice				base-util-bin
+ ./usr/bin/reset					base-util-bin
+ ./usr/bin/resize				base-util-bin
+ ./usr/bin/rev					base-util-bin
+ ./usr/bin/revoke				base-util-bin
+ ./usr/bin/rfcomm_sppd				base-util-bin
+-./usr/bin/rlog					base-rcs-bin
++./usr/bin/rlog			base-obsolete		obsolete
+ ./usr/bin/rlogin				base-netutil-bin
+ ./usr/bin/rmd160				base-util-bin
+ ./usr/bin/rmextattr				base-util-bin
+@@ -826,7 +829,7 @@
+ ./usr/bin/sdiff					base-util-bin
+ ./usr/bin/sdpquery				base-util-bin
+ ./usr/bin/sed					base-util-bin
+-./usr/bin/send-pr				base-gnats-bin
++./usr/bin/send-pr			base-obsolete		obsolete
+ ./usr/bin/seq					base-util-bin
+ ./usr/bin/setextattr				base-util-bin
+ ./usr/bin/sftp					base-secsh-bin
+@@ -1647,14 +1650,15 @@
+ ./usr/sbin/nslookup				base-obsolete		obsolete
+ ./usr/sbin/nsquery				base-obsolete		obsolete
+ ./usr/sbin/nstest				base-obsolete		obsolete
+-./usr/sbin/ntp-keygen				base-ntp-bin
++./usr/sbin/ntp-keygen			base-obsolete		obsolete
++./usr/sbin/ntpctl				base-ntp-bin
+ ./usr/sbin/ntpd					base-ntp-bin
+-./usr/sbin/ntpdate				base-ntp-bin
+-./usr/sbin/ntpdc				base-ntp-bin
+-./usr/sbin/ntpq					base-ntp-bin
+-./usr/sbin/ntptime				base-ntp-bin
++./usr/sbin/ntpdate			base-obsolete		obsolete
++./usr/sbin/ntpdc			base-obsolete		obsolete
++./usr/sbin/ntpq			base-obsolete		obsolete
++./usr/sbin/ntptime			base-obsolete		obsolete
+ ./usr/sbin/ntptimeset				base-obsolete		obsolete
+-./usr/sbin/ntptrace				base-ntp-bin
++./usr/sbin/ntptrace			base-obsolete		obsolete
+ ./usr/sbin/nvmmctl				base-sysutil-bin	nvmm
+ ./usr/sbin/omshell				base-dhcpd-bin
+ ./usr/sbin/opensnoop				base-debug-bin		dtrace
+@@ -1768,7 +1772,7 @@
+ ./usr/sbin/sliplogin				base-slip-bin
+ ./usr/sbin/slstats				base-slip-bin
+ ./usr/sbin/smrsh				base-obsolete		obsolete
+-./usr/sbin/sntp					base-ntp-bin
++./usr/sbin/sntp			base-obsolete		obsolete
+ ./usr/sbin/spamdb				base-obsolete		obsolete
+ ./usr/sbin/spawn				base-obsolete		obsolete
+ ./usr/sbin/spray				base-rpcutil-bin
+@@ -2612,8 +2616,8 @@
+ ./usr/share/gdb					base-util-share
+ ./usr/share/gdb/syscalls			base-util-share
+ ./usr/share/gnats				base-gnats-share
+-./usr/share/gnats/netbsd			base-gnats-share	share
+-./usr/share/gnats/send-pr.el			base-gnats-share	share
++./usr/share/gnats/netbsd			base-obsolete		obsolete
++./usr/share/gnats/send-pr.el			base-obsolete		obsolete
+ ./usr/share/groff_font				base-groff-font
+ ./usr/share/groff_font/devX100			base-groff-font
+ ./usr/share/groff_font/devX100-12		base-groff-font
+@@ -3525,7 +3529,7 @@
+ ./usr/share/locale/cs/LC_MESSAGES		base-locale-cs
+ ./usr/share/locale/cs/LC_MESSAGES/grep.mo	base-util_locale-cs	nls,!bsdgrep
+ ./usr/share/locale/cs/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/cs/LC_MESSAGES/texinfo.mo	base-texinfo_locale-cs	nls
++./usr/share/locale/cs/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/cs/LC_MESSAGES/xz.mo	base-util_locale-cs	nls
+ ./usr/share/locale/cs_CZ.ISO8859-2		base-locale-cs
+ ./usr/share/locale/cs_CZ.ISO8859-2/LC_CTYPE	base-locale-cs		nls
+@@ -3544,7 +3548,7 @@
+ ./usr/share/locale/da				base-locale-da
+ ./usr/share/locale/da/LC_MESSAGES		base-locale-da
+ ./usr/share/locale/da/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/da/LC_MESSAGES/texinfo.mo	base-texinfo_locale-da	nls
++./usr/share/locale/da/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/da_DK.ISO8859-1		base-locale-da
+ ./usr/share/locale/da_DK.ISO8859-1/LC_CTYPE	base-locale-da		nls
+ ./usr/share/locale/da_DK.ISO8859-1/LC_MESSAGES	base-locale-da
+@@ -3570,7 +3574,7 @@
+ ./usr/share/locale/de/LC_MESSAGES		base-locale-de
+ ./usr/share/locale/de/LC_MESSAGES/grep.mo	base-util_locale-de	nls,!bsdgrep
+ ./usr/share/locale/de/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/de/LC_MESSAGES/texinfo.mo	base-texinfo_locale-de	nls
++./usr/share/locale/de/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/de/LC_MESSAGES/xz.mo		base-util_locale-de	nls
+ ./usr/share/locale/de_AT			base-locale-de
+ ./usr/share/locale/de_AT.ISO8859-1		base-locale-de
+@@ -3595,7 +3599,7 @@
+ ./usr/share/locale/de_AT.UTF-8/LC_NUMERIC	base-locale-de		nls
+ ./usr/share/locale/de_AT.UTF-8/LC_TIME		base-locale-de		nls
+ ./usr/share/locale/de_AT/LC_MESSAGES		base-locale-de
+-./usr/share/locale/de_AT/LC_MESSAGES/texinfo.mo	base-texinfo_locale-de	nls
++./usr/share/locale/de_AT/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/de_CH.ISO8859-1		base-locale-de
+ ./usr/share/locale/de_CH.ISO8859-1/LC_CTYPE	base-locale-de		nls
+ ./usr/share/locale/de_CH.ISO8859-1/LC_MESSAGES	base-locale-de
+@@ -3776,7 +3780,7 @@
+ ./usr/share/locale/eo				base-locale-eo
+ ./usr/share/locale/eo/LC_MESSAGES		base-locale-eo
+ ./usr/share/locale/eo/LC_MESSAGES/grep.mo	base-util_locale-eo	nls,!bsdgrep
+-./usr/share/locale/eo/LC_MESSAGES/texinfo.mo	base-texinfo_locale-eo	nls
++./usr/share/locale/eo/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/es				base-locale-es
+ ./usr/share/locale/es/LC_MESSAGES		base-locale-es
+ ./usr/share/locale/es/LC_MESSAGES/grep.mo	base-util_locale-es	nls,!bsdgrep
+@@ -3868,7 +3872,7 @@
+ ./usr/share/locale/fr/LC_MESSAGES		base-locale-fr
+ ./usr/share/locale/fr/LC_MESSAGES/grep.mo	base-util_locale-fr	nls,!bsdgrep
+ ./usr/share/locale/fr/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/fr/LC_MESSAGES/texinfo.mo	base-texinfo_locale-fr	nls
++./usr/share/locale/fr/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/fr_BE.ISO8859-1		base-locale-fr
+ ./usr/share/locale/fr_BE.ISO8859-1/LC_CTYPE	base-locale-fr		nls
+ ./usr/share/locale/fr_BE.ISO8859-1/LC_MESSAGES	base-locale-fr
+@@ -3958,11 +3962,11 @@
+ ./usr/share/locale/gl/LC_MESSAGES/grep.mo	base-util_locale-gl	nls,!bsdgrep
+ ./usr/share/locale/he				base-locale-he
+ ./usr/share/locale/he/LC_MESSAGES		base-locale-he
+-./usr/share/locale/he/LC_MESSAGES/texinfo.mo	base-texinfo_locale-he	nls
++./usr/share/locale/he/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/hr				base-locale-hr
+ ./usr/share/locale/hr/LC_MESSAGES		base-locale-hr
+ ./usr/share/locale/hr/LC_MESSAGES/grep.mo	base-util_locale-hr	nls,!bsdgrep
+-./usr/share/locale/hr/LC_MESSAGES/texinfo.mo	base-texinfo_locale-hr	nls
++./usr/share/locale/hr/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/hr_HR.ISO8859-2		base-locale-hr
+ ./usr/share/locale/hr_HR.ISO8859-2/LC_CTYPE	base-locale-hr		nls
+ ./usr/share/locale/hr_HR.ISO8859-2/LC_MESSAGES	base-locale-hr
+@@ -4081,7 +4085,7 @@
+ ./usr/share/locale/ja/LC_MESSAGES		base-locale-ja
+ ./usr/share/locale/ja/LC_MESSAGES/grep.mo	base-util_locale-ja	nls,!bsdgrep
+ ./usr/share/locale/ja/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/ja/LC_MESSAGES/texinfo.mo	base-texinfo_locale-ja	nls
++./usr/share/locale/ja/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/ja_JP.ISO-2022-JP			base-locale-ja
+ ./usr/share/locale/ja_JP.ISO-2022-JP-2			base-locale-ja
+ ./usr/share/locale/ja_JP.ISO-2022-JP-2/LC_CTYPE		base-locale-ja		nls
+@@ -4184,7 +4188,7 @@
+ ./usr/share/locale/lt_LT.UTF-8/LC_TIME		base-locale-lt		nls
+ ./usr/share/locale/nb				base-locale-nb
+ ./usr/share/locale/nb/LC_MESSAGES		base-locale-nb
+-./usr/share/locale/nb/LC_MESSAGES/texinfo.mo	base-texinfo_locale-nb	nls
++./usr/share/locale/nb/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/nb_NO.ISO8859-1		base-locale-nb
+ ./usr/share/locale/nb_NO.ISO8859-1/LC_CTYPE	base-locale-nb		nls
+ ./usr/share/locale/nb_NO.ISO8859-1/LC_MESSAGES	base-locale-nb
+@@ -4210,7 +4214,7 @@
+ ./usr/share/locale/nl/LC_MESSAGES		base-locale-nl
+ ./usr/share/locale/nl/LC_MESSAGES/grep.mo	base-locale-nl		nls,!bsdgrep
+ ./usr/share/locale/nl/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/nl/LC_MESSAGES/texinfo.mo	base-texinfo_locale-nl	nls
++./usr/share/locale/nl/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/nl_BE.ISO8859-1		base-locale-nl
+ ./usr/share/locale/nl_BE.ISO8859-1/LC_CTYPE	base-locale-nl		nls
+ ./usr/share/locale/nl_BE.ISO8859-1/LC_MESSAGES	base-locale-nl
+@@ -4280,7 +4284,7 @@
+ ./usr/share/locale/no/LC_MESSAGES		base-locale-no
+ ./usr/share/locale/no/LC_MESSAGES/grep.mo	base-locale-no		nls,!bsdgrep
+ ./usr/share/locale/no/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/no/LC_MESSAGES/texinfo.mo	base-texinfo_locale-no	nls
++./usr/share/locale/no/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/no@nynorsk			base-locale-no
+ ./usr/share/locale/no@nynorsk/LC_MESSAGES	base-locale-no
+ ./usr/share/locale/no_NO.ISO8859-1		base-obsolete		obsolete
+@@ -4301,7 +4305,7 @@
+ ./usr/share/locale/pl/LC_MESSAGES		base-locale-pl
+ ./usr/share/locale/pl/LC_MESSAGES/grep.mo	base-locale-pl		nls,!bsdgrep
+ ./usr/share/locale/pl/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/pl/LC_MESSAGES/texinfo.mo	base-texinfo_locale-pl	nls
++./usr/share/locale/pl/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/pl_PL.ISO8859-2		base-locale-pl
+ ./usr/share/locale/pl_PL.ISO8859-2/LC_CTYPE	base-locale-pl		nls
+ ./usr/share/locale/pl_PL.ISO8859-2/LC_MESSAGES	base-locale-pl
+@@ -4360,7 +4364,7 @@
+ ./usr/share/locale/pt_PT.UTF-8/LC_TIME		base-locale-pt		nls
+ ./usr/share/locale/ro				base-locale-ro
+ ./usr/share/locale/ro/LC_MESSAGES		base-locale-ro
+-./usr/share/locale/ro/LC_MESSAGES/texinfo.mo	base-texinfo_locale-ro	nls
++./usr/share/locale/ro/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/ro_RO.ISO8859-2		base-locale-ro
+ ./usr/share/locale/ro_RO.ISO8859-2/LC_CTYPE	base-locale-ro		nls
+ ./usr/share/locale/ro_RO.ISO8859-2/LC_MESSAGES	base-locale-ro
+@@ -4379,7 +4383,7 @@
+ ./usr/share/locale/ru/LC_MESSAGES		base-locale-ru
+ ./usr/share/locale/ru/LC_MESSAGES/grep.mo	base-locale-ru		nls,!bsdgrep
+ ./usr/share/locale/ru/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/ru/LC_MESSAGES/texinfo.mo	base-texinfo_locale-ru	nls
++./usr/share/locale/ru/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/ru_BY.CP1251			base-locale-ru
+ ./usr/share/locale/ru_BY.CP1251/LC_CTYPE	base-locale-ru		nls
+ ./usr/share/locale/ru_BY.CP1251/LC_MESSAGES	base-locale-ru
+@@ -4563,7 +4567,7 @@
+ ./usr/share/locale/sv/LC_MESSAGES		base-locale-sv
+ ./usr/share/locale/sv/LC_MESSAGES/grep.mo	base-util_locale-sv	nls,!bsdgrep
+ ./usr/share/locale/sv/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/sv/LC_MESSAGES/texinfo.mo	base-texinfo_locale-sv	nls
++./usr/share/locale/sv/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/sv_SE.ISO8859-1		base-locale-sv
+ ./usr/share/locale/sv_SE.ISO8859-1/LC_CTYPE	base-locale-sv		nls
+ ./usr/share/locale/sv_SE.ISO8859-1/LC_MESSAGES	base-locale-sv
+@@ -4588,7 +4592,7 @@
+ ./usr/share/locale/tr				base-locale-tr
+ ./usr/share/locale/tr/LC_MESSAGES		base-locale-tr
+ ./usr/share/locale/tr/LC_MESSAGES/tar.mo	base-obsolete		obsolete
+-./usr/share/locale/tr/LC_MESSAGES/texinfo.mo	base-texinfo_locale-tr	nls
++./usr/share/locale/tr/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/tr_TR.ISO8859-9		base-locale-tr
+ ./usr/share/locale/tr_TR.ISO8859-9/LC_CTYPE	base-locale-tr		nls
+ ./usr/share/locale/tr_TR.ISO8859-9/LC_MESSAGES	base-locale-tr
+@@ -4656,7 +4660,7 @@
+ ./usr/share/locale/zh_CN.eucCN/LC_NUMERIC	base-locale-zh		nls
+ ./usr/share/locale/zh_CN.eucCN/LC_TIME		base-locale-zh		nls
+ ./usr/share/locale/zh_CN/LC_MESSAGES		base-locale-zh
+-./usr/share/locale/zh_CN/LC_MESSAGES/texinfo.mo	base-texinfo_locale-zh	nls
++./usr/share/locale/zh_CN/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/locale/zh_HK.Big5-HKSCS		base-obsolete		obsolete
+ ./usr/share/locale/zh_HK.Big5-HKSCS/LC_CTYPE	base-obsolete		obsolete
+ ./usr/share/locale/zh_HK.Big5hkscs		base-locale-zh
+@@ -4698,7 +4702,7 @@
+ ./usr/share/locale/zh_TW.eucTW/LC_NUMERIC	base-locale-zh		nls
+ ./usr/share/locale/zh_TW.eucTW/LC_TIME		base-locale-zh		nls
+ ./usr/share/locale/zh_TW/LC_MESSAGES		base-locale-zh
+-./usr/share/locale/zh_TW/LC_MESSAGES/texinfo.mo	base-texinfo_locale-zh	nls
++./usr/share/locale/zh_TW/LC_MESSAGES/texinfo.mo			base-obsolete		obsolete
+ ./usr/share/lua					base-sys-root
+ ./usr/share/lua/5.1				base-obsolete		obsolete
+ ./usr/share/lua/5.3				base-obsolete		obsolete
+diff --git a/distrib/sets/lists/comp/mi b/distrib/sets/lists/comp/mi
+index f28a8281c74f4e21d960dd6ebab516735adb896e..18b45fa2ee3aa2b8fd0bcef4f83cf0eaf489bede 100644
+--- a/distrib/sets/lists/comp/mi
++++ b/distrib/sets/lists/comp/mi
+@@ -60,19 +60,19 @@
+ ./usr/bin/menuc					comp-c-bin
+ ./usr/bin/mkstr					comp-c-bin
+ ./usr/bin/mkubootimage				comp-util-bin
+-./usr/bin/msgattrib				comp-c-bin
++./usr/bin/msgattrib			comp-obsolete		obsolete
+ ./usr/bin/msgc					comp-c-bin
+-./usr/bin/msgcat				comp-c-bin
+-./usr/bin/msgcmp				comp-c-bin
+-./usr/bin/msgcomm				comp-c-bin
+-./usr/bin/msgconv				comp-c-bin
+-./usr/bin/msgen					comp-c-bin
+-./usr/bin/msgexec				comp-c-bin
+-./usr/bin/msgfmt				comp-c-bin
+-./usr/bin/msginit				comp-c-bin
+-./usr/bin/msgmerge				comp-c-bin
+-./usr/bin/msgunfmt				comp-c-bin
+-./usr/bin/msguniq				comp-c-bin
++./usr/bin/msgcat			comp-obsolete		obsolete
++./usr/bin/msgcmp			comp-obsolete		obsolete
++./usr/bin/msgcomm			comp-obsolete		obsolete
++./usr/bin/msgconv			comp-obsolete		obsolete
++./usr/bin/msgen			comp-obsolete		obsolete
++./usr/bin/msgexec			comp-obsolete		obsolete
++./usr/bin/msgfmt			comp-obsolete		obsolete
++./usr/bin/msginit			comp-obsolete		obsolete
++./usr/bin/msgmerge			comp-obsolete		obsolete
++./usr/bin/msgunfmt			comp-obsolete		obsolete
++./usr/bin/msguniq			comp-obsolete		obsolete
+ ./usr/bin/nbperf				comp-util-bin
+ ./usr/bin/nm					comp-util-bin		binutils
+ ./usr/bin/objcopy				comp-util-bin		binutils
+@@ -92,7 +92,7 @@
+ ./usr/bin/unifdef				comp-util-bin
+ ./usr/bin/unifdefall				comp-util-bin
+ ./usr/bin/unprotoize				comp-obsolete		obsolete
+-./usr/bin/xgettext				comp-c-bin
++./usr/bin/xgettext			comp-obsolete		obsolete
+ ./usr/bin/xstr					comp-c-bin
+ ./usr/bin/yacc					comp-c-bin
+ ./usr/include/a.out.h				comp-c-include
+@@ -4530,51 +4530,51 @@
+ ./usr/share/ldscripts/sun4.xn			comp-obsolete		obsolete
+ ./usr/share/ldscripts/sun4.xr			comp-obsolete		obsolete
+ ./usr/share/ldscripts/sun4.xu			comp-obsolete		obsolete
+-./usr/share/locale/be/LC_MESSAGES/gettext-tools.mo	comp-c_locale-be	nls
+-./usr/share/locale/ca/LC_MESSAGES/gettext-tools.mo	comp-c_locale-ca	nls
+-./usr/share/locale/cs/LC_MESSAGES/gettext-tools.mo	comp-c_locale-cs	nls
+-./usr/share/locale/da/LC_MESSAGES/gettext-tools.mo	comp-c_locale-da	nls
++./usr/share/locale/be/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/ca/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/cs/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/da/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/da/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/de/LC_MESSAGES/gettext-tools.mo	comp-c_locale-de	nls
++./usr/share/locale/de/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/de/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/el/LC_MESSAGES/gettext-tools.mo	comp-c_locale-el	nls
+-./usr/share/locale/en@boldquot/LC_MESSAGES/gettext-tools.mo	comp-c_locale-en@boldquot	nls
+-./usr/share/locale/en@quot/LC_MESSAGES/gettext-tools.mo comp-c_locale-en@quot	nls
+-./usr/share/locale/es/LC_MESSAGES/gettext-tools.mo	comp-c_locale-es	nls
++./usr/share/locale/el/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/en@boldquot/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/en@quot/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/es/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/es/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/et/LC_MESSAGES/gettext-tools.mo	comp-c_locale-et	nls
+-./usr/share/locale/fi/LC_MESSAGES/gettext-tools.mo	comp-c_locale-fi	nls
+-./usr/share/locale/fr/LC_MESSAGES/gettext-tools.mo	comp-c_locale-fr	nls
++./usr/share/locale/et/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/fi/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/fr/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/fr/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/gl/LC_MESSAGES/gettext-tools.mo	comp-c_locale-gl	nls
+-./usr/share/locale/id/LC_MESSAGES/gettext-tools.mo	comp-c_locale-id	nls
+-./usr/share/locale/it/LC_MESSAGES/gettext-tools.mo	comp-c_locale-it	nls
+-./usr/share/locale/ja/LC_MESSAGES/gettext-tools.mo	comp-c_locale-ja	nls
+-./usr/share/locale/ko/LC_MESSAGES/gettext-tools.mo	comp-c_locale-ko	nls
++./usr/share/locale/gl/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/id/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/it/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/ja/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/ko/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/ko/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/nl/LC_MESSAGES/gettext-tools.mo	comp-c_locale-nl	nls
++./usr/share/locale/nl/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/nl/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/nn/LC_MESSAGES/gettext-tools.mo	comp-c_locale-nn	nls
+-./usr/share/locale/no/LC_MESSAGES/gettext-tools.mo	comp-c_locale-no	nls
++./usr/share/locale/nn/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/no/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/no/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+ ./usr/share/locale/no@nynorsk/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/pl/LC_MESSAGES/gettext-tools.mo	comp-c_locale-pl	nls
++./usr/share/locale/pl/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/pl/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/pt/LC_MESSAGES/gettext-tools.mo	comp-c_locale-pr	nls
++./usr/share/locale/pt/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/pt/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/pt_BR/LC_MESSAGES/gettext-tools.mo	comp-c_locale-pt_BR	nls
+-./usr/share/locale/ro/LC_MESSAGES/gettext-tools.mo	comp-c_locale-ro	nls
+-./usr/share/locale/ru/LC_MESSAGES/gettext-tools.mo	comp-c_locale-ru	nls
+-./usr/share/locale/sk/LC_MESSAGES/gettext-tools.mo	comp-c_locale-sk	nls
+-./usr/share/locale/sl/LC_MESSAGES/gettext-tools.mo	comp-c_locale-sl	nls
++./usr/share/locale/pt_BR/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/ro/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/ru/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/sk/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/sl/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/sl/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/sr/LC_MESSAGES/gettext-tools.mo	comp-c_locale-sr	nls
+-./usr/share/locale/sv/LC_MESSAGES/gettext-tools.mo	comp-c_locale-sv	nls
++./usr/share/locale/sr/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/sv/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/locale/sv/LC_MESSAGES/gettext.mo	comp-obsolete		obsolete
+-./usr/share/locale/tr/LC_MESSAGES/gettext-tools.mo	comp-c_locale-tr	nls
+-./usr/share/locale/uk/LC_MESSAGES/gettext-tools.mo	comp-c_locale-uk	nls
+-./usr/share/locale/zh_CN/LC_MESSAGES/gettext-tools.mo	comp-c_locale-zh_CN	nls
+-./usr/share/locale/zh_TW/LC_MESSAGES/gettext-tools.mo	comp-c_locale-zh_TW	nls
++./usr/share/locale/tr/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/uk/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/zh_CN/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
++./usr/share/locale/zh_TW/LC_MESSAGES/gettext-tools.mo			comp-obsolete		obsolete
+ ./usr/share/man/cat1/addr2line.0		comp-debug-catman	binutils,.cat
+ ./usr/share/man/cat1/ar.0			comp-util-catman	binutils,.cat
+ ./usr/share/man/cat1/as.0			comp-util-catman	binutils,.cat
+diff --git a/distrib/sets/lists/debug/mi b/distrib/sets/lists/debug/mi
+index 67eabbb1e4be906d9c89faaf78164410627e8dbf..f6e49f15daae30abd7b3677d05701d7791dbb863 100644
+--- a/distrib/sets/lists/debug/mi
++++ b/distrib/sets/lists/debug/mi
+@@ -509,12 +509,12 @@
+ ./usr/libdata/debug/usr/bin/checknr.debug	comp-groff-debug	debug
+ ./usr/libdata/debug/usr/bin/chflags.debug	comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/chpass.debug	comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/ci.debug		comp-rcs-debug		debug
++./usr/libdata/debug/usr/bin/ci.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/cksum.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/clang-tblgen.debug	comp-c-debug		llvm,debug
+ ./usr/libdata/debug/usr/bin/clang.debug		comp-c-debug		llvm,debug
+ ./usr/libdata/debug/usr/bin/cmp.debug		comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/co.debug		comp-rcs-debug		debug
++./usr/libdata/debug/usr/bin/co.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/col.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/colcrt.debug	comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/colrm.debug		comp-util-debug		debug
+@@ -547,6 +547,7 @@
+ ./usr/libdata/debug/usr/bin/dns-sd.debug	comp-mdns-debug		mdns,debug
+ ./usr/libdata/debug/usr/bin/dtc.debug		comp-dtc-debug		dtc,debug
+ ./usr/libdata/debug/usr/bin/du.debug		comp-util-debug		debug
++./usr/libdata/debug/usr/bin/ee.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/eject.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/ekermit.debug	comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/elfedit.debug	comp-util-debug		binutils,debug
+@@ -609,14 +610,14 @@
+ ./usr/libdata/debug/usr/bin/iasl.debug		comp-util-debug		acpi,debug
+ ./usr/libdata/debug/usr/bin/iconv.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/id.debug		comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/ident.debug		comp-util-debug		debug
++./usr/libdata/debug/usr/bin/ident.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/indent.debug	comp-c-debug		debug
+ ./usr/libdata/debug/usr/bin/indxbib.debug	comp-groff-debug	groff,debug
+-./usr/libdata/debug/usr/bin/info.debug		comp-texinfo-debug	debug
++./usr/libdata/debug/usr/bin/info.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/infocmp.debug	comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/infokey.debug	comp-texinfo-debug	debug
++./usr/libdata/debug/usr/bin/infokey.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/innetgr.debug	comp-nis-debug		debug
+-./usr/libdata/debug/usr/bin/install-info.debug	comp-texinfo-debug	debug
++./usr/libdata/debug/usr/bin/install-info.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/install.debug	comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/ipcrm.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/ipcs.debug		comp-util-debug		debug
+@@ -675,12 +676,12 @@
+ ./usr/libdata/debug/usr/bin/m4.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/mail.debug		comp-mail-debug		debug
+ ./usr/libdata/debug/usr/bin/make.debug		comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/makeinfo.debug	comp-texinfo-debug	debug
++./usr/libdata/debug/usr/bin/makeinfo.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/man.debug		comp-man-debug		debug
+ ./usr/libdata/debug/usr/bin/mandoc.debug	comp-mdocml-debug	debug
+ ./usr/libdata/debug/usr/bin/mdig.debug		comp-bind-debug		debug
+ ./usr/libdata/debug/usr/bin/menuc.debug		comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/merge.debug		comp-util-debug		debug
++./usr/libdata/debug/usr/bin/merge.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/mesg.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/midiplay.debug	comp-audio-debug	debug
+ ./usr/libdata/debug/usr/bin/midirecord.debug	comp-audio-debug	debug
+@@ -696,20 +697,20 @@
+ ./usr/libdata/debug/usr/bin/mkubootimage.debug	comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/modstat.debug	comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/mset.debug		comp-obsolete		obsolete
+-./usr/libdata/debug/usr/bin/msgattrib.debug	comp-c-debug		debug
++./usr/libdata/debug/usr/bin/msgattrib.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/msgc.debug		comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgcat.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgcmp.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgcomm.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgconv.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgen.debug		comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgexec.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgfmt.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msginit.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msgmerge.debug	comp-c-debug		debug
++./usr/libdata/debug/usr/bin/msgcat.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msgcmp.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msgcomm.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msgconv.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msgen.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msgexec.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msgfmt.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msginit.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msgmerge.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/msgs.debug		comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/msgunfmt.debug	comp-c-debug		debug
+-./usr/libdata/debug/usr/bin/msguniq.debug	comp-c-debug		debug
++./usr/libdata/debug/usr/bin/msgunfmt.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/msguniq.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/nbperf.debug	comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/nbsvtool.debug	comp-crypto-debug	debug
+ ./usr/libdata/debug/usr/bin/nc.debug		comp-netutil-debug	debug
+@@ -763,10 +764,10 @@
+ ./usr/libdata/debug/usr/bin/radioctl.debug	comp-audio-debug	debug
+ ./usr/libdata/debug/usr/bin/ranlib.debug	comp-util-debug		binutils,debug
+ ./usr/libdata/debug/usr/bin/resize.debug	comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/rcs.debug		comp-rcs-debug		debug
+-./usr/libdata/debug/usr/bin/rcsclean.debug	comp-rcs-debug		debug
+-./usr/libdata/debug/usr/bin/rcsdiff.debug	comp-rcs-debug		debug
+-./usr/libdata/debug/usr/bin/rcsmerge.debug	comp-rcs-debug		debug
++./usr/libdata/debug/usr/bin/rcs.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/rcsclean.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/rcsdiff.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/bin/rcsmerge.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/rdist.debug		comp-netutil-debug	debug
+ ./usr/libdata/debug/usr/bin/readelf.debug	comp-util-debug		binutils,debug
+ ./usr/libdata/debug/usr/bin/realpath.debug	comp-util-debug		debug
+@@ -775,7 +776,7 @@
+ ./usr/libdata/debug/usr/bin/rev.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/revoke.debug	comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/rfcomm_sppd.debug	comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/rlog.debug		comp-rcs-debug		debug
++./usr/libdata/debug/usr/bin/rlog.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/rlogin.debug	comp-netutil-debug	debug
+ ./usr/libdata/debug/usr/bin/rpcgen.debug	comp-c-debug		debug
+ ./usr/libdata/debug/usr/bin/rpcinfo.debug	comp-rpcutil-debug	debug
+@@ -834,7 +835,7 @@
+ ./usr/libdata/debug/usr/bin/tcopy.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/tee.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/telnet.debug	comp-netutil-debug	debug
+-./usr/libdata/debug/usr/bin/texindex.debug	comp-texinfo-debug	debug
++./usr/libdata/debug/usr/bin/texindex.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/tfmtodit.debug	comp-groff-debug	groff,debug
+ ./usr/libdata/debug/usr/bin/tftp.debug		comp-netutil-debug	debug
+ ./usr/libdata/debug/usr/bin/tic.debug		comp-util-debug		debug
+@@ -897,7 +898,7 @@
+ ./usr/libdata/debug/usr/bin/window.debug	comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/write.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/xargs.debug		comp-util-debug		debug
+-./usr/libdata/debug/usr/bin/xgettext.debug	comp-c-debug		debug
++./usr/libdata/debug/usr/bin/xgettext.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/bin/xmlwf.debug		comp-util-debug		debug
+ ./usr/libdata/debug/usr/bin/xstr.debug		comp-c-debug		debug
+ ./usr/libdata/debug/usr/bin/xz.debug		comp-util-debug		debug
+@@ -1222,12 +1223,12 @@
+ ./usr/libdata/debug/usr/sbin/nsd-control.debug		comp-nsd-debug	nsd
+ ./usr/libdata/debug/usr/sbin/nsd.debug		comp-nsd-debug		nsd
+ ./usr/libdata/debug/usr/sbin/nsec3hash.debug	comp-bind-debug		debug
+-./usr/libdata/debug/usr/sbin/ntp-keygen.debug	comp-ntp-debug		debug
++./usr/libdata/debug/usr/sbin/ntp-keygen.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/sbin/ntpd.debug		comp-ntp-debug		debug
+-./usr/libdata/debug/usr/sbin/ntpdate.debug	comp-ntp-debug		debug
+-./usr/libdata/debug/usr/sbin/ntpdc.debug	comp-ntp-debug		debug
+-./usr/libdata/debug/usr/sbin/ntpq.debug		comp-ntp-debug		debug
+-./usr/libdata/debug/usr/sbin/ntptime.debug	comp-ntp-debug		debug
++./usr/libdata/debug/usr/sbin/ntpdate.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/sbin/ntpdc.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/sbin/ntpq.debug			comp-obsolete		obsolete
++./usr/libdata/debug/usr/sbin/ntptime.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/sbin/nvmmctl.debug	comp-sysutil-debug	debug,nvmm
+ ./usr/libdata/debug/usr/sbin/omshell.debug	comp-dhcpd-debug	debug
+ ./usr/libdata/debug/usr/sbin/pac.debug		comp-sysutil-debug	debug
+@@ -1321,7 +1322,7 @@
+ ./usr/libdata/debug/usr/sbin/setencstat.debug	comp-sysutil-debug	debug
+ ./usr/libdata/debug/usr/sbin/setobjstat.debug	comp-sysutil-debug	debug
+ ./usr/libdata/debug/usr/sbin/sliplogin.debug	comp-slip-debug		debug
+-./usr/libdata/debug/usr/sbin/sntp.debug		comp-ntp-debug		debug
++./usr/libdata/debug/usr/sbin/sntp.debug			comp-obsolete		obsolete
+ ./usr/libdata/debug/usr/sbin/spray.debug	comp-rpcutil-debug	debug
+ ./usr/libdata/debug/usr/sbin/srtconfig.debug	comp-netutil-debug	debug
+ ./usr/libdata/debug/usr/sbin/sshd.debug		comp-secsh-debug	debug
+diff --git a/distrib/sets/lists/etc/mi b/distrib/sets/lists/etc/mi
+index 40aa23779a4b38a1377407ada5be7db58ff6d576..711b92606e79c182894f21d46f120e5e693a68cb 100644
+--- a/distrib/sets/lists/etc/mi
++++ b/distrib/sets/lists/etc/mi
+@@ -111,7 +111,7 @@
+ ./etc/networks					etc-net-etc
+ ./etc/newsyslog.conf				etc-sysutil-etc
+ ./etc/nsswitch.conf				etc-net-etc
+-./etc/ntp.conf					etc-ntp-etc
++./etc/ntpd.conf					etc-ntp-etc
+ ./etc/openssl/certs.conf			etc-net-etc
+ ./etc/obsolete/base				etc-obsolete		obsolete
+ ./etc/obsolete/comp				etc-obsolete		obsolete
+@@ -277,7 +277,7 @@
+ ./etc/rc.d/npfd					etc-npf-rc
+ ./etc/rc.d/nsd					etc-nsd-rc		nsd
+ ./etc/rc.d/ntpd					etc-ntp-rc
+-./etc/rc.d/ntpdate				etc-ntp-rc
++./etc/rc.d/ntpdate			etc-obsolete		obsolete
+ ./etc/rc.d/perusertmp				etc-sys-rc
+ ./etc/rc.d/pf					etc-net-rc
+ ./etc/rc.d/pf_boot				etc-net-rc
+diff --git a/distrib/sets/lists/man/mi b/distrib/sets/lists/man/mi
+index c743cbcab709b1c7fe9e8effa8124020af99c281..7124d4c4dc561579b26b7b3d6b94e5a80013639d 100644
+--- a/distrib/sets/lists/man/mi
++++ b/distrib/sets/lists/man/mi
+@@ -106,12 +106,12 @@
+ ./usr/share/man/cat1/chmod.0			man-util-catman		.cat
+ ./usr/share/man/cat1/chpass.0			man-util-catman		.cat
+ ./usr/share/man/cat1/chsh.0			man-util-catman		.cat
+-./usr/share/man/cat1/ci.0			man-rcs-catman		.cat
++./usr/share/man/cat1/ci.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/cksum.0			man-util-catman		.cat
+ ./usr/share/man/cat1/cleantags.0		man-util-catman		.cat
+ ./usr/share/man/cat1/clear.0			man-util-catman		.cat
+ ./usr/share/man/cat1/cmp.0			man-util-catman		.cat
+-./usr/share/man/cat1/co.0			man-rcs-catman		.cat
++./usr/share/man/cat1/co.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/col.0			man-util-catman		.cat
+ ./usr/share/man/cat1/colcrt.0			man-util-catman		.cat
+ ./usr/share/man/cat1/colrm.0			man-util-catman		.cat
+@@ -164,6 +164,8 @@
+ ./usr/share/man/cat1/du.0			man-util-catman		.cat
+ ./usr/share/man/cat1/echo.0			man-util-catman		.cat
+ ./usr/share/man/cat1/ed.0			man-util-catman		.cat
++./usr/share/man/cat1/edit.0			man-util-catman		.cat
++./usr/share/man/cat1/ee.0			man-util-catman		.cat
+ ./usr/share/man/cat1/egrep.0			man-util-catman		.cat
+ ./usr/share/man/cat1/eject.0			man-util-catman		.cat
+ ./usr/share/man/cat1/ekermit.0			man-util-catman		.cat
+@@ -229,13 +231,13 @@
+ ./usr/share/man/cat1/i386/vttest.0		man-obsolete		obsolete
+ ./usr/share/man/cat1/iconv.0			man-util-catman		.cat
+ ./usr/share/man/cat1/id.0			man-util-catman		.cat
+-./usr/share/man/cat1/ident.0			man-util-catman		.cat
++./usr/share/man/cat1/ident.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/indent.0			man-c-catman		.cat
+-./usr/share/man/cat1/info.0			man-texinfo-catman	.cat
++./usr/share/man/cat1/info.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/infocmp.0			man-util-catman		.cat
+-./usr/share/man/cat1/infokey.0			man-texinfo-catman	.cat
++./usr/share/man/cat1/infokey.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/innetgr.0			man-nis-catman		.cat
+-./usr/share/man/cat1/install-info.0		man-texinfo-catman	.cat
++./usr/share/man/cat1/install-info.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/install.0			man-util-catman		.cat
+ ./usr/share/man/cat1/intro.0			man-sys-catman		.cat
+ ./usr/share/man/cat1/ioctlprint.0		man-debug-catman	.cat
+@@ -326,14 +328,14 @@
+ ./usr/share/man/cat1/mailq.0			man-postfix-catman	postfix,.cat
+ ./usr/share/man/cat1/mailx.0			man-mail-catman		.cat
+ ./usr/share/man/cat1/make.0			man-util-catman		.cat
+-./usr/share/man/cat1/makeinfo.0			man-texinfo-catman	.cat
++./usr/share/man/cat1/makeinfo.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/man.0			man-man-catman		.cat
+ ./usr/share/man/cat1/mandoc.0			man-mdocml-catman	.cat
+ ./usr/share/man/cat1/md2.0			man-util-catman		.cat
+ ./usr/share/man/cat1/md4.0			man-util-catman		.cat
+ ./usr/share/man/cat1/md5.0			man-util-catman		.cat
+ ./usr/share/man/cat1/mdig.0			man-bind-catman		.cat
+-./usr/share/man/cat1/merge.0			man-util-catman		.cat
++./usr/share/man/cat1/merge.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/mesg.0			man-util-catman		.cat
+ ./usr/share/man/cat1/midiplay.0			man-audio-catman	.cat
+ ./usr/share/man/cat1/midirecord.0		man-audio-catman	.cat
+@@ -352,19 +354,19 @@
+ ./usr/share/man/cat1/moptrace.0			man-bootserver-catman	.cat
+ ./usr/share/man/cat1/more.0			man-util-catman		.cat
+ ./usr/share/man/cat1/mset.0			man-obsolete		obsolete
+-./usr/share/man/cat1/msgattrib.0		man-locale-catman	.cat
+-./usr/share/man/cat1/msgcat.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msgcmp.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msgcomm.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msgconv.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msgen.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msgexec.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msgfmt.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msginit.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msgmerge.0			man-locale-catman	.cat
++./usr/share/man/cat1/msgattrib.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgcat.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgcmp.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgcomm.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgconv.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgen.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgexec.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgfmt.0			man-obsolete		obsolete
++./usr/share/man/cat1/msginit.0			man-obsolete		obsolete
++./usr/share/man/cat1/msgmerge.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/msgs.0			man-util-catman		.cat
+-./usr/share/man/cat1/msgunfmt.0			man-locale-catman	.cat
+-./usr/share/man/cat1/msguniq.0			man-locale-catman	.cat
++./usr/share/man/cat1/msgunfmt.0			man-obsolete		obsolete
++./usr/share/man/cat1/msguniq.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/mt.0			man-util-catman		.cat
+ ./usr/share/man/cat1/mv.0			man-util-catman		.cat
+ ./usr/share/man/cat1/named-checkconf.0		man-bind-catman		.cat
+@@ -500,23 +502,24 @@
+ ./usr/share/man/cat1/rcmd.0			man-netutil-catman	.cat
+ ./usr/share/man/cat1/rcorder.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/rcp.0			man-netutil-catman	.cat
+-./usr/share/man/cat1/rcs.0			man-rcs-catman		.cat
+-./usr/share/man/cat1/rcsclean.0			man-rcs-catman		.cat
+-./usr/share/man/cat1/rcsdiff.0			man-rcs-catman		.cat
+-./usr/share/man/cat1/rcsfreeze.0		man-rcs-catman		.cat
+-./usr/share/man/cat1/rcsintro.0			man-rcs-catman		.cat
+-./usr/share/man/cat1/rcslog.0			man-rcs-catman		.cat
+-./usr/share/man/cat1/rcsmerge.0			man-rcs-catman		.cat
++./usr/share/man/cat1/rcs.0			man-obsolete		obsolete
++./usr/share/man/cat1/rcsclean.0			man-obsolete		obsolete
++./usr/share/man/cat1/rcsdiff.0			man-obsolete		obsolete
++./usr/share/man/cat1/rcsfreeze.0			man-obsolete		obsolete
++./usr/share/man/cat1/rcsintro.0			man-obsolete		obsolete
++./usr/share/man/cat1/rcslog.0			man-obsolete		obsolete
++./usr/share/man/cat1/rcsmerge.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/rdist.0			man-netutil-catman	.cat
+ ./usr/share/man/cat1/readlink.0			man-util-catman		.cat
+ ./usr/share/man/cat1/realpath.0			man-util-catman		.cat
++./usr/share/man/cat1/ree.0			man-util-catman		.cat
+ ./usr/share/man/cat1/rehash.0			man-util-catman		.cat
+ ./usr/share/man/cat1/repeat.0			man-util-catman		.cat
+ ./usr/share/man/cat1/reset.0			man-util-catman		.cat
+ ./usr/share/man/cat1/resize.0			man-util-catman		.cat
+ ./usr/share/man/cat1/rev.0			man-util-catman		.cat
+ ./usr/share/man/cat1/rfcomm_sppd.0		man-util-catman		.cat
+-./usr/share/man/cat1/rlog.0			man-rcs-catman		.cat
++./usr/share/man/cat1/rlog.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/rlogin.0			man-netutil-catman	.cat
+ ./usr/share/man/cat1/rm.0			man-util-catman		.cat
+ ./usr/share/man/cat1/rmd160.0			man-util-catman		.cat
+@@ -543,7 +546,7 @@
+ ./usr/share/man/cat1/sdiff.0			man-util-catman		.cat
+ ./usr/share/man/cat1/sdpquery.0			man-util-catman		.cat
+ ./usr/share/man/cat1/sed.0			man-util-catman		.cat
+-./usr/share/man/cat1/send-pr.0			man-gnats-catman	.cat
++./usr/share/man/cat1/send-pr.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/sendmail.0			man-postfix-catman	postfix,.cat
+ ./usr/share/man/cat1/seq.0			man-util-catman		.cat
+ ./usr/share/man/cat1/setextattr.0		man-util-catman		.cat
+@@ -565,7 +568,7 @@
+ ./usr/share/man/cat1/sleep.0			man-util-catman		.cat
+ ./usr/share/man/cat1/slogin.0			man-secsh-catman	.cat
+ ./usr/share/man/cat1/smbutil.0			man-obsolete		obsolete
+-./usr/share/man/cat1/sntp.0			man-ntp-catman		.cat
++./usr/share/man/cat1/sntp.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/sockstat.0			man-util-catman		.cat
+ ./usr/share/man/cat1/sort.0			man-util-catman		.cat
+ ./usr/share/man/cat1/sortinfo.0			man-texinfo-catman	.cat
+@@ -600,8 +603,8 @@
+ ./usr/share/man/cat1/tee.0			man-util-catman		.cat
+ ./usr/share/man/cat1/telnet.0			man-netutil-catman	.cat
+ ./usr/share/man/cat1/test.0			man-util-catman		.cat
+-./usr/share/man/cat1/texi2dvi.0			man-texinfo-catman	.cat
+-./usr/share/man/cat1/texindex.0			man-texinfo-catman	.cat
++./usr/share/man/cat1/texi2dvi.0			man-obsolete		obsolete
++./usr/share/man/cat1/texindex.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/tftp.0			man-netutil-catman	.cat
+ ./usr/share/man/cat1/tic.0			man-util-catman		.cat
+ ./usr/share/man/cat1/time.0			man-util-catman		.cat
+@@ -673,7 +676,7 @@
+ ./usr/share/man/cat1/x68k/palette.0		man-util-catman		.cat
+ ./usr/share/man/cat1/x68k/tvctrl.0		man-util-catman		.cat
+ ./usr/share/man/cat1/xargs.0			man-util-catman		.cat
+-./usr/share/man/cat1/xgettext.0			man-locale-catman	.cat
++./usr/share/man/cat1/xgettext.0			man-obsolete		obsolete
+ ./usr/share/man/cat1/xmlwf.0			man-util-catman		.cat
+ ./usr/share/man/cat1/xz.0			man-util-catman		.cat
+ ./usr/share/man/cat1/xzcat.0			man-util-catman		.cat
+@@ -2259,7 +2262,7 @@
+ ./usr/share/man/cat5/ifconfig.if.0		man-net-catman		.cat
+ ./usr/share/man/cat5/inetd.0			man-obsolete		obsolete
+ ./usr/share/man/cat5/inetd.conf.0		man-netutil-catman	.cat
+-./usr/share/man/cat5/info.0			man-texinfo-catman	.cat
++./usr/share/man/cat5/info.0			man-obsolete		obsolete
+ ./usr/share/man/cat5/inode.0			man-sys-catman		.cat
+ ./usr/share/man/cat5/intro.0			man-sys-catman		.cat
+ ./usr/share/man/cat5/ipf.0			man-ipf-catman		ipfilter,.cat
+@@ -2322,8 +2325,9 @@
+ ./usr/share/man/cat5/npf.conf.0			man-npf-catman		.cat,npf
+ ./usr/share/man/cat5/nsd.conf.0			man-nsd-catman		.cat,nsd
+ ./usr/share/man/cat5/nsswitch.conf.0		man-net-catman		.cat
+-./usr/share/man/cat5/ntp.conf.0			man-ntp-catman		.cat
+-./usr/share/man/cat5/ntp.keys.0			man-ntp-catman		.cat
++./usr/share/man/cat5/ntp.conf.0			man-obsolete		obsolete
++./usr/share/man/cat5/ntp.keys.0			man-obsolete		obsolete
++./usr/share/man/cat5/ntpd.conf.0			man-ntp-catman		.cat
+ ./usr/share/man/cat5/openssl.cnf.0		man-crypto-catman	.cat
+ ./usr/share/man/cat5/pam.conf.0			man-sys-catman		pam,.cat
+ ./usr/share/man/cat5/passwd.0			man-sys-catman		.cat
+@@ -2349,7 +2353,7 @@
+ ./usr/share/man/cat5/racoon.conf.0		man-netutil-catman	.cat
+ ./usr/share/man/cat5/radius.conf.0		man-netutil-catman	.cat
+ ./usr/share/man/cat5/rc.conf.0			man-sys-catman		.cat
+-./usr/share/man/cat5/rcsfile.0			man-rcs-catman		.cat
++./usr/share/man/cat5/rcsfile.0			man-obsolete		obsolete
+ ./usr/share/man/cat5/regexp_table.0		man-postfix-catman	postfix,.cat
+ ./usr/share/man/cat5/relocated.0		man-postfix-catman	postfix,.cat
+ ./usr/share/man/cat5/remote.0			man-sys-catman		.cat
+@@ -2377,7 +2381,7 @@
+ ./usr/share/man/cat5/targets.0			man-iscsi-catman	iscsi,.cat
+ ./usr/share/man/cat5/termcap.0			man-sys-catman		.cat
+ ./usr/share/man/cat5/terminfo.0			man-sys-catman		.cat
+-./usr/share/man/cat5/texinfo.0			man-texinfo-catman	.cat
++./usr/share/man/cat5/texinfo.0			man-obsolete		obsolete
+ ./usr/share/man/cat5/transport.0		man-postfix-catman	postfix,.cat
+ ./usr/share/man/cat5/ttyaction.0		man-sys-catman		.cat
+ ./usr/share/man/cat5/ttys.0			man-sys-catman		.cat
+@@ -3097,13 +3101,14 @@
+ ./usr/share/man/cat8/nslookup.0			man-netutil-catman	.cat
+ ./usr/share/man/cat8/nsupdate.0			man-obsolete		obsolete
+ ./usr/share/man/cat8/ntalkd.0			man-netutil-catman	.cat
+-./usr/share/man/cat8/ntp-keygen.0		man-ntp-catman		.cat
++./usr/share/man/cat8/ntp-keygen.0			man-obsolete		obsolete
++./usr/share/man/cat8/ntpctl.0			man-ntp-catman		.cat
+ ./usr/share/man/cat8/ntpd.0			man-ntp-catman		.cat
+-./usr/share/man/cat8/ntpdate.0			man-ntp-catman		.cat
+-./usr/share/man/cat8/ntpdc.0			man-ntp-catman		.cat
+-./usr/share/man/cat8/ntpq.0			man-ntp-catman		.cat
+-./usr/share/man/cat8/ntptime.0			man-ntp-catman		.cat
+-./usr/share/man/cat8/ntptrace.0			man-ntp-catman		.cat
++./usr/share/man/cat8/ntpdate.0			man-obsolete		obsolete
++./usr/share/man/cat8/ntpdc.0			man-obsolete		obsolete
++./usr/share/man/cat8/ntpq.0			man-obsolete		obsolete
++./usr/share/man/cat8/ntptime.0			man-obsolete		obsolete
++./usr/share/man/cat8/ntptrace.0			man-obsolete		obsolete
+ ./usr/share/man/cat8/nvmectl.0			man-sysutil-catman	.cat
+ ./usr/share/man/cat8/nvmmctl.0			man-sysutil-catman	.cat
+ ./usr/share/man/cat8/ofctl.0			man-sysutil-catman	.cat
+@@ -3605,12 +3610,12 @@
+ ./usr/share/man/html1/chmod.html		man-util-htmlman	html
+ ./usr/share/man/html1/chpass.html		man-util-htmlman	html
+ ./usr/share/man/html1/chsh.html			man-util-htmlman	html
+-./usr/share/man/html1/ci.html			man-rcs-htmlman		html
++./usr/share/man/html1/ci.html			man-obsolete		obsolete
+ ./usr/share/man/html1/cksum.html		man-util-htmlman	html
+ ./usr/share/man/html1/cleantags.html		man-util-htmlman	html
+ ./usr/share/man/html1/clear.html		man-util-htmlman	html
+ ./usr/share/man/html1/cmp.html			man-util-htmlman	html
+-./usr/share/man/html1/co.html			man-rcs-htmlman		html
++./usr/share/man/html1/co.html			man-obsolete		obsolete
+ ./usr/share/man/html1/col.html			man-util-htmlman	html
+ ./usr/share/man/html1/colcrt.html		man-util-htmlman	html
+ ./usr/share/man/html1/colrm.html		man-util-htmlman	html
+@@ -3661,6 +3666,8 @@
+ ./usr/share/man/html1/du.html			man-util-htmlman	html
+ ./usr/share/man/html1/echo.html			man-util-htmlman	html
+ ./usr/share/man/html1/ed.html			man-util-htmlman	html
++./usr/share/man/html1/edit.html		man-util-htmlman	html
++./usr/share/man/html1/ee.html		man-util-htmlman	html
+ ./usr/share/man/html1/egrep.html		man-util-htmlman	html
+ ./usr/share/man/html1/eject.html		man-util-htmlman	html
+ ./usr/share/man/html1/ekermit.html		man-util-htmlman	html
+@@ -3714,13 +3721,13 @@
+ ./usr/share/man/html1/hp300/grfinfo.html	man-obsolete		obsolete
+ ./usr/share/man/html1/iconv.html		man-util-htmlman	html
+ ./usr/share/man/html1/id.html			man-util-htmlman	html
+-./usr/share/man/html1/ident.html		man-util-htmlman	html
++./usr/share/man/html1/ident.html			man-obsolete		obsolete
+ ./usr/share/man/html1/indent.html		man-c-htmlman		html
+-./usr/share/man/html1/info.html			man-texinfo-htmlman	html
++./usr/share/man/html1/info.html			man-obsolete		obsolete
+ ./usr/share/man/html1/infocmp.html		man-util-htmlman	html
+-./usr/share/man/html1/infokey.html		man-texinfo-htmlman	html
++./usr/share/man/html1/infokey.html			man-obsolete		obsolete
+ ./usr/share/man/html1/innetgr.html		man-nis-htmlman		html
+-./usr/share/man/html1/install-info.html		man-texinfo-htmlman	html
++./usr/share/man/html1/install-info.html			man-obsolete		obsolete
+ ./usr/share/man/html1/install.html		man-util-htmlman	html
+ ./usr/share/man/html1/intro.html		man-sys-htmlman		html
+ ./usr/share/man/html1/ioctlprint.html		man-debug-htmlman	html
+@@ -3810,14 +3817,14 @@
+ ./usr/share/man/html1/mailq.html		man-postfix-htmlman	postfix,html
+ ./usr/share/man/html1/mailx.html		man-mail-htmlman	html
+ ./usr/share/man/html1/make.html			man-util-htmlman	html
+-./usr/share/man/html1/makeinfo.html		man-texinfo-htmlman	html
++./usr/share/man/html1/makeinfo.html			man-obsolete		obsolete
+ ./usr/share/man/html1/man.html			man-man-htmlman		html
+ ./usr/share/man/html1/mandoc.html		man-mdocml-htmlman	html
+ ./usr/share/man/html1/md2.html			man-util-htmlman	html
+ ./usr/share/man/html1/md4.html			man-util-htmlman	html
+ ./usr/share/man/html1/md5.html			man-util-htmlman	html
+ ./usr/share/man/html1/mdig.html			man-bind-htmlman	html
+-./usr/share/man/html1/merge.html		man-util-htmlman	html
++./usr/share/man/html1/merge.html			man-obsolete		obsolete
+ ./usr/share/man/html1/mesg.html			man-util-htmlman	html
+ ./usr/share/man/html1/midiplay.html		man-audio-htmlman	html
+ ./usr/share/man/html1/midirecord.html		man-audio-htmlman	html
+@@ -3835,19 +3842,19 @@
+ ./usr/share/man/html1/moptrace.html		man-bootserver-htmlman	html
+ ./usr/share/man/html1/more.html			man-util-htmlman	html
+ ./usr/share/man/html1/mset.html			man-obsolete		obsolete
+-./usr/share/man/html1/msgattrib.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgcat.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgcmp.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgcomm.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgconv.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgen.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgexec.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgfmt.html		man-locale-htmlman	html
+-./usr/share/man/html1/msginit.html		man-locale-htmlman	html
+-./usr/share/man/html1/msgmerge.html		man-locale-htmlman	html
++./usr/share/man/html1/msgattrib.html			man-obsolete		obsolete
++./usr/share/man/html1/msgcat.html			man-obsolete		obsolete
++./usr/share/man/html1/msgcmp.html			man-obsolete		obsolete
++./usr/share/man/html1/msgcomm.html			man-obsolete		obsolete
++./usr/share/man/html1/msgconv.html			man-obsolete		obsolete
++./usr/share/man/html1/msgen.html			man-obsolete		obsolete
++./usr/share/man/html1/msgexec.html			man-obsolete		obsolete
++./usr/share/man/html1/msgfmt.html			man-obsolete		obsolete
++./usr/share/man/html1/msginit.html			man-obsolete		obsolete
++./usr/share/man/html1/msgmerge.html			man-obsolete		obsolete
+ ./usr/share/man/html1/msgs.html			man-util-htmlman	html
+-./usr/share/man/html1/msgunfmt.html		man-locale-htmlman	html
+-./usr/share/man/html1/msguniq.html		man-locale-htmlman	html
++./usr/share/man/html1/msgunfmt.html			man-obsolete		obsolete
++./usr/share/man/html1/msguniq.html			man-obsolete		obsolete
+ ./usr/share/man/html1/mt.html			man-util-htmlman	html
+ ./usr/share/man/html1/mv.html			man-util-htmlman	html
+ ./usr/share/man/html1/named-checkconf.html	man-bind-htmlman	html
+@@ -3979,23 +3986,24 @@
+ ./usr/share/man/html1/radioctl.html		man-audio-htmlman	html
+ ./usr/share/man/html1/rcmd.html			man-netutil-htmlman	html
+ ./usr/share/man/html1/rcp.html			man-netutil-htmlman	html
+-./usr/share/man/html1/rcs.html			man-rcs-htmlman		html
+-./usr/share/man/html1/rcsclean.html		man-rcs-htmlman		html
+-./usr/share/man/html1/rcsdiff.html		man-rcs-htmlman		html
+-./usr/share/man/html1/rcsfreeze.html		man-rcs-htmlman		html
+-./usr/share/man/html1/rcsintro.html		man-rcs-htmlman		html
+-./usr/share/man/html1/rcslog.html		man-rcs-htmlman		html
+-./usr/share/man/html1/rcsmerge.html		man-rcs-htmlman		html
++./usr/share/man/html1/rcs.html			man-obsolete		obsolete
++./usr/share/man/html1/rcsclean.html			man-obsolete		obsolete
++./usr/share/man/html1/rcsdiff.html			man-obsolete		obsolete
++./usr/share/man/html1/rcsfreeze.html			man-obsolete		obsolete
++./usr/share/man/html1/rcsintro.html			man-obsolete		obsolete
++./usr/share/man/html1/rcslog.html			man-obsolete		obsolete
++./usr/share/man/html1/rcsmerge.html			man-obsolete		obsolete
+ ./usr/share/man/html1/rdist.html		man-netutil-htmlman	html
+ ./usr/share/man/html1/readlink.html		man-util-htmlman	html
+ ./usr/share/man/html1/realpath.html		man-util-htmlman	html
++./usr/share/man/html1/ree.html		man-util-htmlman	html
+ ./usr/share/man/html1/rehash.html		man-util-htmlman	html
+ ./usr/share/man/html1/repeat.html		man-util-htmlman	html
+ ./usr/share/man/html1/reset.html		man-util-htmlman	html
+ ./usr/share/man/html1/resize.html		man-util-htmlman	html
+ ./usr/share/man/html1/rev.html			man-util-htmlman	html
+ ./usr/share/man/html1/rfcomm_sppd.html		man-util-htmlman	html
+-./usr/share/man/html1/rlog.html			man-rcs-htmlman		html
++./usr/share/man/html1/rlog.html			man-obsolete		obsolete
+ ./usr/share/man/html1/rlogin.html		man-netutil-htmlman	html
+ ./usr/share/man/html1/rm.html			man-util-htmlman	html
+ ./usr/share/man/html1/rmd160.html		man-util-htmlman	html
+@@ -4021,7 +4029,7 @@
+ ./usr/share/man/html1/sdiff.html		man-util-htmlman	html
+ ./usr/share/man/html1/sdpquery.html		man-util-htmlman	html
+ ./usr/share/man/html1/sed.html			man-util-htmlman	html
+-./usr/share/man/html1/send-pr.html		man-gnats-htmlman	html
++./usr/share/man/html1/send-pr.html			man-obsolete		obsolete
+ ./usr/share/man/html1/sendmail.html		man-postfix-htmlman	postfix,html
+ ./usr/share/man/html1/seq.html			man-util-htmlman	html
+ ./usr/share/man/html1/setextattr.html		man-util-htmlman	html
+@@ -4044,7 +4052,7 @@
+ ./usr/share/man/html1/sleep.html		man-util-htmlman	html
+ ./usr/share/man/html1/slogin.html		man-secsh-htmlman	html
+ ./usr/share/man/html1/smbutil.html		man-obsolete		obsolete
+-./usr/share/man/html1/sntp.html			man-ntp-htmlman		html
++./usr/share/man/html1/sntp.html			man-obsolete		obsolete
+ ./usr/share/man/html1/sockstat.html		man-util-htmlman	html
+ ./usr/share/man/html1/sort.html			man-util-htmlman	html
+ ./usr/share/man/html1/sortinfo.html		man-texinfo-htmlman	html
+@@ -4078,8 +4086,8 @@
+ ./usr/share/man/html1/tee.html			man-util-htmlman	html
+ ./usr/share/man/html1/telnet.html		man-netutil-htmlman	html
+ ./usr/share/man/html1/test.html			man-util-htmlman	html
+-./usr/share/man/html1/texi2dvi.html		man-texinfo-htmlman	html
+-./usr/share/man/html1/texindex.html		man-texinfo-htmlman	html
++./usr/share/man/html1/texi2dvi.html			man-obsolete		obsolete
++./usr/share/man/html1/texindex.html			man-obsolete		obsolete
+ ./usr/share/man/html1/tftp.html			man-netutil-htmlman	html
+ ./usr/share/man/html1/tic.html			man-util-htmlman	html
+ ./usr/share/man/html1/time.html			man-util-htmlman	html
+@@ -4147,7 +4155,7 @@
+ ./usr/share/man/html1/x68k/palette.html		man-util-htmlman	html
+ ./usr/share/man/html1/x68k/tvctrl.html		man-util-htmlman	html
+ ./usr/share/man/html1/xargs.html		man-util-htmlman	html
+-./usr/share/man/html1/xgettext.html		man-locale-htmlman	html
++./usr/share/man/html1/xgettext.html			man-obsolete		obsolete
+ ./usr/share/man/html1/xmlwf.html		man-util-htmlman	html
+ ./usr/share/man/html1/xz.html			man-util-htmlman	html
+ ./usr/share/man/html1/xzcat.html		man-util-htmlman	html
+@@ -5594,7 +5602,7 @@
+ ./usr/share/man/html5/ifaliases.html		man-net-htmlman		html
+ ./usr/share/man/html5/ifconfig.if.html		man-net-htmlman		html
+ ./usr/share/man/html5/inetd.conf.html		man-netutil-htmlman	html
+-./usr/share/man/html5/info.html			man-texinfo-htmlman	html
++./usr/share/man/html5/info.html			man-obsolete		obsolete
+ ./usr/share/man/html5/inode.html		man-sys-htmlman		html
+ ./usr/share/man/html5/intro.html		man-sys-htmlman		html
+ ./usr/share/man/html5/ipf.conf.html		man-ipf-htmlman		ipfilter,html
+@@ -5653,8 +5661,9 @@
+ ./usr/share/man/html5/npf.conf.html		man-npf-htmlman		html,npf
+ ./usr/share/man/html5/nsd.conf.html		man-nsd-htmlman		html,nsd
+ ./usr/share/man/html5/nsswitch.conf.html	man-net-htmlman		html
+-./usr/share/man/html5/ntp.conf.html		man-ntp-htmlman		html
+-./usr/share/man/html5/ntp.keys.html		man-ntp-htmlman		html
++./usr/share/man/html5/ntp.conf.html			man-obsolete		obsolete
++./usr/share/man/html5/ntp.keys.html			man-obsolete		obsolete
++./usr/share/man/html5/ntpd.conf.html		man-ntp-htmlman		html
+ ./usr/share/man/html5/openssl.cnf.html		man-crypto-htmlman	html
+ ./usr/share/man/html5/pam.conf.html		man-sys-htmlman		pam,html
+ ./usr/share/man/html5/passwd.conf.html		man-sys-htmlman		html
+@@ -5675,7 +5684,7 @@
+ ./usr/share/man/html5/racoon.conf.html		man-netutil-htmlman	html
+ ./usr/share/man/html5/radius.conf.html		man-netutil-htmlman	html
+ ./usr/share/man/html5/rc.conf.html		man-sys-htmlman		html
+-./usr/share/man/html5/rcsfile.html		man-rcs-htmlman		html
++./usr/share/man/html5/rcsfile.html			man-obsolete		obsolete
+ ./usr/share/man/html5/regexp_table.html		man-postfix-htmlman	postfix,html
+ ./usr/share/man/html5/relocated.html		man-postfix-htmlman	postfix,html
+ ./usr/share/man/html5/remote.html		man-sys-htmlman		html
+@@ -5700,7 +5709,7 @@
+ ./usr/share/man/html5/targets.html		man-iscsi-htmlman	iscsi,html
+ ./usr/share/man/html5/termcap.html		man-sys-htmlman		html
+ ./usr/share/man/html5/terminfo.html		man-sys-htmlman		html
+-./usr/share/man/html5/texinfo.html		man-texinfo-htmlman	html
++./usr/share/man/html5/texinfo.html			man-obsolete		obsolete
+ ./usr/share/man/html5/transport.html		man-postfix-htmlman	postfix,html
+ ./usr/share/man/html5/ttyaction.html		man-sys-htmlman		html
+ ./usr/share/man/html5/ttys.html			man-sys-htmlman		html
+@@ -6290,13 +6299,14 @@
+ ./usr/share/man/html8/nslookup.html		man-netutil-htmlman	html
+ ./usr/share/man/html8/nsupdate.html		man-obsolete		obsolete
+ ./usr/share/man/html8/ntalkd.html		man-netutil-htmlman	html
+-./usr/share/man/html8/ntp-keygen.html		man-ntp-htmlman		html
++./usr/share/man/html8/ntp-keygen.html			man-obsolete		obsolete
++./usr/share/man/html8/ntpctl.html		man-ntp-htmlman		html
+ ./usr/share/man/html8/ntpd.html			man-ntp-htmlman		html
+-./usr/share/man/html8/ntpdate.html		man-ntp-htmlman		html
+-./usr/share/man/html8/ntpdc.html		man-ntp-htmlman		html
+-./usr/share/man/html8/ntpq.html			man-ntp-htmlman		html
+-./usr/share/man/html8/ntptime.html		man-ntp-htmlman		html
+-./usr/share/man/html8/ntptrace.html		man-ntp-htmlman		html
++./usr/share/man/html8/ntpdate.html			man-obsolete		obsolete
++./usr/share/man/html8/ntpdc.html			man-obsolete		obsolete
++./usr/share/man/html8/ntpq.html			man-obsolete		obsolete
++./usr/share/man/html8/ntptime.html			man-obsolete		obsolete
++./usr/share/man/html8/ntptrace.html			man-obsolete		obsolete
+ ./usr/share/man/html8/nvmectl.html		man-sysutil-htmlman	html
+ ./usr/share/man/html8/nvmmctl.html		man-sysutil-htmlman	html
+ ./usr/share/man/html8/ofctl.html		man-sysutil-htmlman	html
+@@ -6715,12 +6725,12 @@
+ ./usr/share/man/man1/chmod.1			man-util-man		.man
+ ./usr/share/man/man1/chpass.1			man-util-man		.man
+ ./usr/share/man/man1/chsh.1			man-util-man		.man
+-./usr/share/man/man1/ci.1			man-rcs-man		.man
++./usr/share/man/man1/ci.1			man-obsolete		obsolete
+ ./usr/share/man/man1/cksum.1			man-util-man		.man
+ ./usr/share/man/man1/cleantags.1		man-util-man		.man
+ ./usr/share/man/man1/clear.1			man-util-man		.man
+ ./usr/share/man/man1/cmp.1			man-util-man		.man
+-./usr/share/man/man1/co.1			man-rcs-man		.man
++./usr/share/man/man1/co.1			man-obsolete		obsolete
+ ./usr/share/man/man1/col.1			man-util-man		.man
+ ./usr/share/man/man1/colcrt.1			man-util-man		.man
+ ./usr/share/man/man1/colrm.1			man-util-man		.man
+@@ -6773,6 +6783,8 @@
+ ./usr/share/man/man1/du.1			man-util-man		.man
+ ./usr/share/man/man1/echo.1			man-util-man		.man
+ ./usr/share/man/man1/ed.1			man-util-man		.man
++./usr/share/man/man1/edit.1			man-util-man		.man
++./usr/share/man/man1/ee.1			man-util-man		.man
+ ./usr/share/man/man1/egrep.1			man-util-man		.man
+ ./usr/share/man/man1/eject.1			man-util-man		.man
+ ./usr/share/man/man1/ekermit.1			man-util-man		.man
+@@ -6838,13 +6850,13 @@
+ ./usr/share/man/man1/i386/vttest.1		man-obsolete		obsolete
+ ./usr/share/man/man1/iconv.1			man-util-man		.man
+ ./usr/share/man/man1/id.1			man-util-man		.man
+-./usr/share/man/man1/ident.1			man-util-man		.man
++./usr/share/man/man1/ident.1			man-obsolete		obsolete
+ ./usr/share/man/man1/indent.1			man-c-man		.man
+-./usr/share/man/man1/info.1			man-texinfo-man		.man
++./usr/share/man/man1/info.1			man-obsolete		obsolete
+ ./usr/share/man/man1/infocmp.1			man-util-man		.man
+-./usr/share/man/man1/infokey.1			man-texinfo-man		.man
++./usr/share/man/man1/infokey.1			man-obsolete		obsolete
+ ./usr/share/man/man1/innetgr.1			man-nis-man		.man
+-./usr/share/man/man1/install-info.1		man-texinfo-man		.man
++./usr/share/man/man1/install-info.1			man-obsolete		obsolete
+ ./usr/share/man/man1/install.1			man-util-man		.man
+ ./usr/share/man/man1/intro.1			man-sys-man		.man
+ ./usr/share/man/man1/ioctlprint.1		man-debug-man		.man
+@@ -6935,14 +6947,14 @@
+ ./usr/share/man/man1/mailq.1			man-postfix-man		postfix,.man
+ ./usr/share/man/man1/mailx.1			man-mail-man		.man
+ ./usr/share/man/man1/make.1			man-util-man		.man
+-./usr/share/man/man1/makeinfo.1			man-texinfo-man		.man
++./usr/share/man/man1/makeinfo.1			man-obsolete		obsolete
+ ./usr/share/man/man1/man.1			man-man-man		.man
+ ./usr/share/man/man1/mandoc.1			man-mdocml-man		.man
+ ./usr/share/man/man1/md2.1			man-util-man		.man
+ ./usr/share/man/man1/md4.1			man-util-man		.man
+ ./usr/share/man/man1/md5.1			man-util-man		.man
+ ./usr/share/man/man1/mdig.1			man-bind-man		.man
+-./usr/share/man/man1/merge.1			man-util-man		.man
++./usr/share/man/man1/merge.1			man-obsolete		obsolete
+ ./usr/share/man/man1/mesg.1			man-util-man		.man
+ ./usr/share/man/man1/midiplay.1			man-audio-man		.man
+ ./usr/share/man/man1/midirecord.1		man-audio-man		.man
+@@ -6961,19 +6973,19 @@
+ ./usr/share/man/man1/moptrace.1			man-bootserver-man	.man
+ ./usr/share/man/man1/more.1			man-util-man		.man
+ ./usr/share/man/man1/mset.1			man-obsolete		obsolete
+-./usr/share/man/man1/msgattrib.1		man-locale-man		.man
+-./usr/share/man/man1/msgcat.1			man-locale-man		.man
+-./usr/share/man/man1/msgcmp.1			man-locale-man		.man
+-./usr/share/man/man1/msgcomm.1			man-locale-man		.man
+-./usr/share/man/man1/msgconv.1			man-locale-man		.man
+-./usr/share/man/man1/msgen.1			man-locale-man		.man
+-./usr/share/man/man1/msgexec.1			man-locale-man		.man
+-./usr/share/man/man1/msgfmt.1			man-locale-man		.man
+-./usr/share/man/man1/msginit.1			man-locale-man		.man
+-./usr/share/man/man1/msgmerge.1			man-locale-man		.man
++./usr/share/man/man1/msgattrib.1			man-obsolete		obsolete
++./usr/share/man/man1/msgcat.1			man-obsolete		obsolete
++./usr/share/man/man1/msgcmp.1			man-obsolete		obsolete
++./usr/share/man/man1/msgcomm.1			man-obsolete		obsolete
++./usr/share/man/man1/msgconv.1			man-obsolete		obsolete
++./usr/share/man/man1/msgen.1			man-obsolete		obsolete
++./usr/share/man/man1/msgexec.1			man-obsolete		obsolete
++./usr/share/man/man1/msgfmt.1			man-obsolete		obsolete
++./usr/share/man/man1/msginit.1			man-obsolete		obsolete
++./usr/share/man/man1/msgmerge.1			man-obsolete		obsolete
+ ./usr/share/man/man1/msgs.1			man-util-man		.man
+-./usr/share/man/man1/msgunfmt.1			man-locale-man		.man
+-./usr/share/man/man1/msguniq.1			man-locale-man		.man
++./usr/share/man/man1/msgunfmt.1			man-obsolete		obsolete
++./usr/share/man/man1/msguniq.1			man-obsolete		obsolete
+ ./usr/share/man/man1/mt.1			man-util-man		.man
+ ./usr/share/man/man1/mv.1			man-util-man		.man
+ ./usr/share/man/man1/named-checkconf.1		man-bind-man		.man
+@@ -7109,23 +7121,24 @@
+ ./usr/share/man/man1/rcmd.1			man-netutil-man		.man
+ ./usr/share/man/man1/rcorder.1			man-obsolete		obsolete
+ ./usr/share/man/man1/rcp.1			man-netutil-man		.man
+-./usr/share/man/man1/rcs.1			man-rcs-man		.man
+-./usr/share/man/man1/rcsclean.1			man-rcs-man		.man
+-./usr/share/man/man1/rcsdiff.1			man-rcs-man		.man
+-./usr/share/man/man1/rcsfreeze.1		man-rcs-man		.man
+-./usr/share/man/man1/rcsintro.1			man-rcs-man		.man
+-./usr/share/man/man1/rcslog.1			man-rcs-man		.man
+-./usr/share/man/man1/rcsmerge.1			man-rcs-man		.man
++./usr/share/man/man1/rcs.1			man-obsolete		obsolete
++./usr/share/man/man1/rcsclean.1			man-obsolete		obsolete
++./usr/share/man/man1/rcsdiff.1			man-obsolete		obsolete
++./usr/share/man/man1/rcsfreeze.1			man-obsolete		obsolete
++./usr/share/man/man1/rcsintro.1			man-obsolete		obsolete
++./usr/share/man/man1/rcslog.1			man-obsolete		obsolete
++./usr/share/man/man1/rcsmerge.1			man-obsolete		obsolete
+ ./usr/share/man/man1/rdist.1			man-netutil-man		.man
+ ./usr/share/man/man1/readlink.1			man-util-man		.man
+ ./usr/share/man/man1/realpath.1			man-util-man		.man
++./usr/share/man/man1/ree.1			man-util-man		.man
+ ./usr/share/man/man1/rehash.1			man-util-man		.man
+ ./usr/share/man/man1/repeat.1			man-util-man		.man
+ ./usr/share/man/man1/reset.1			man-util-man		.man
+ ./usr/share/man/man1/resize.1			man-util-man		.man
+ ./usr/share/man/man1/rev.1			man-util-man		.man
+ ./usr/share/man/man1/rfcomm_sppd.1		man-util-man		.man
+-./usr/share/man/man1/rlog.1			man-rcs-man		.man
++./usr/share/man/man1/rlog.1			man-obsolete		obsolete
+ ./usr/share/man/man1/rlogin.1			man-netutil-man		.man
+ ./usr/share/man/man1/rm.1			man-util-man		.man
+ ./usr/share/man/man1/rmd160.1			man-util-man		.man
+@@ -7152,7 +7165,7 @@
+ ./usr/share/man/man1/sdiff.1			man-util-man		.man
+ ./usr/share/man/man1/sdpquery.1			man-util-man		.man
+ ./usr/share/man/man1/sed.1			man-util-man		.man
+-./usr/share/man/man1/send-pr.1			man-gnats-man		.man
++./usr/share/man/man1/send-pr.1			man-obsolete		obsolete
+ ./usr/share/man/man1/sendmail.1			man-postfix-man		postfix,.man
+ ./usr/share/man/man1/seq.1			man-util-man		.man
+ ./usr/share/man/man1/setextattr.1		man-util-man		.man
+@@ -7175,7 +7188,7 @@
+ ./usr/share/man/man1/sleep.1			man-util-man		.man
+ ./usr/share/man/man1/slogin.1			man-secsh-man		.man
+ ./usr/share/man/man1/smbutil.1			man-obsolete		obsolete
+-./usr/share/man/man1/sntp.1			man-ntp-man		.man
++./usr/share/man/man1/sntp.1			man-obsolete		obsolete
+ ./usr/share/man/man1/sockstat.1			man-util-man		.man
+ ./usr/share/man/man1/sort.1			man-util-man		.man
+ ./usr/share/man/man1/sortinfo.1			man-texinfo-man		.man
+@@ -7210,8 +7223,8 @@
+ ./usr/share/man/man1/tee.1			man-util-man		.man
+ ./usr/share/man/man1/telnet.1			man-netutil-man		.man
+ ./usr/share/man/man1/test.1			man-util-man		.man
+-./usr/share/man/man1/texi2dvi.1			man-texinfo-man		.man
+-./usr/share/man/man1/texindex.1			man-texinfo-man		.man
++./usr/share/man/man1/texi2dvi.1			man-obsolete		obsolete
++./usr/share/man/man1/texindex.1			man-obsolete		obsolete
+ ./usr/share/man/man1/tftp.1			man-netutil-man		.man
+ ./usr/share/man/man1/tic.1			man-util-man		.man
+ ./usr/share/man/man1/time.1			man-util-man		.man
+@@ -7283,7 +7296,7 @@
+ ./usr/share/man/man1/x68k/palette.1		man-util-man		.man
+ ./usr/share/man/man1/x68k/tvctrl.1		man-util-man		.man
+ ./usr/share/man/man1/xargs.1			man-util-man		.man
+-./usr/share/man/man1/xgettext.1			man-locale-man		.man
++./usr/share/man/man1/xgettext.1			man-obsolete		obsolete
+ ./usr/share/man/man1/xmlwf.1			man-util-man		.man
+ ./usr/share/man/man1/xz.1			man-util-man		.man
+ ./usr/share/man/man1/xzcat.1			man-util-man		.man
+@@ -8869,7 +8882,7 @@
+ ./usr/share/man/man5/ifconfig.if.5		man-net-man		.man
+ ./usr/share/man/man5/inetd.5			man-obsolete		obsolete
+ ./usr/share/man/man5/inetd.conf.5		man-netutil-man		.man
+-./usr/share/man/man5/info.5			man-texinfo-man		.man
++./usr/share/man/man5/info.5			man-obsolete		obsolete
+ ./usr/share/man/man5/inode.5			man-sys-man		.man
+ ./usr/share/man/man5/intro.5			man-sys-man		.man
+ ./usr/share/man/man5/ipf.5			man-ipf-man		ipfilter,.man
+@@ -8932,8 +8945,9 @@
+ ./usr/share/man/man5/npf.conf.5			man-npf-man		.man,npf
+ ./usr/share/man/man5/nsd.conf.5			man-nsd-man		.man,nsd
+ ./usr/share/man/man5/nsswitch.conf.5		man-net-man		.man
+-./usr/share/man/man5/ntp.conf.5			man-ntp-man		.man
+-./usr/share/man/man5/ntp.keys.5			man-ntp-man		.man
++./usr/share/man/man5/ntp.conf.5			man-obsolete		obsolete
++./usr/share/man/man5/ntp.keys.5			man-obsolete		obsolete
++./usr/share/man/man5/ntpd.conf.5			man-ntp-man		.man
+ ./usr/share/man/man5/openssl.cnf.5		man-crypto-man		.man
+ ./usr/share/man/man5/pam.conf.5			man-sys-man		pam,.man
+ ./usr/share/man/man5/passwd.5			man-sys-man		.man
+@@ -8959,7 +8973,7 @@
+ ./usr/share/man/man5/racoon.conf.5		man-netutil-man		.man
+ ./usr/share/man/man5/radius.conf.5		man-netutil-man		.man
+ ./usr/share/man/man5/rc.conf.5			man-sys-man		.man
+-./usr/share/man/man5/rcsfile.5			man-rcs-man		.man
++./usr/share/man/man5/rcsfile.5			man-obsolete		obsolete
+ ./usr/share/man/man5/regexp_table.5		man-postfix-man		postfix,.man
+ ./usr/share/man/man5/relocated.5		man-postfix-man		postfix,.man
+ ./usr/share/man/man5/remote.5			man-sys-man		.man
+@@ -8987,7 +9001,7 @@
+ ./usr/share/man/man5/targets.5			man-iscsi-man		iscsi,.man
+ ./usr/share/man/man5/termcap.5			man-sys-man		.man
+ ./usr/share/man/man5/terminfo.5			man-sys-man		.man
+-./usr/share/man/man5/texinfo.5			man-texinfo-man		.man
++./usr/share/man/man5/texinfo.5			man-obsolete		obsolete
+ ./usr/share/man/man5/transport.5		man-postfix-man		postfix,.man
+ ./usr/share/man/man5/ttyaction.5		man-sys-man		.man
+ ./usr/share/man/man5/ttys.5			man-sys-man		.man
+@@ -9707,13 +9721,14 @@
+ ./usr/share/man/man8/nslookup.8			man-netutil-man		.man
+ ./usr/share/man/man8/nsupdate.8			man-obsolete		obsolete
+ ./usr/share/man/man8/ntalkd.8			man-netutil-man		.man
+-./usr/share/man/man8/ntp-keygen.8		man-ntp-man		.man
++./usr/share/man/man8/ntp-keygen.8			man-obsolete		obsolete
++./usr/share/man/man8/ntpctl.8			man-ntp-man		.man
+ ./usr/share/man/man8/ntpd.8			man-ntp-man		.man
+-./usr/share/man/man8/ntpdate.8			man-ntp-man		.man
+-./usr/share/man/man8/ntpdc.8			man-ntp-man		.man
+-./usr/share/man/man8/ntpq.8			man-ntp-man		.man
+-./usr/share/man/man8/ntptime.8			man-ntp-man		.man
+-./usr/share/man/man8/ntptrace.8			man-ntp-man		.man
++./usr/share/man/man8/ntpdate.8			man-obsolete		obsolete
++./usr/share/man/man8/ntpdc.8			man-obsolete		obsolete
++./usr/share/man/man8/ntpq.8			man-obsolete		obsolete
++./usr/share/man/man8/ntptime.8			man-obsolete		obsolete
++./usr/share/man/man8/ntptrace.8			man-obsolete		obsolete
+ ./usr/share/man/man8/nvmectl.8			man-sysutil-man		.man
+ ./usr/share/man/man8/nvmmctl.8			man-sysutil-man		.man
+ ./usr/share/man/man8/ofctl.8			man-sysutil-man		.man
+diff --git a/distrib/sets/lists/text/mi b/distrib/sets/lists/text/mi
+index ca3b97dae1cbbe28e47775d63fd2528914e07ec9..9177fdeb63fbb169b2788ad0bb0975b6e20c3380 100644
+--- a/distrib/sets/lists/text/mi
++++ b/distrib/sets/lists/text/mi
+@@ -18,10 +18,10 @@
+ ./usr/bin/grotty				text-groff-bin		groff
+ ./usr/bin/hpftodit				text-groff-bin		groff
+ ./usr/bin/indxbib				text-groff-bin		groff
+-./usr/bin/infokey				text-texinfo-bin
++./usr/bin/infokey			text-obsolete		obsolete
+ ./usr/bin/lkbib					text-groff-bin		groff
+ ./usr/bin/lookbib				text-groff-bin		groff
+-./usr/bin/makeinfo				text-texinfo-bin
++./usr/bin/makeinfo			text-obsolete		obsolete
+ ./usr/bin/neqn					text-groff-bin		groff
+ ./usr/bin/nroff					text-groff-bin		groff
+ ./usr/bin/pfbtops				text-groff-bin		groff
+@@ -34,8 +34,8 @@
+ ./usr/bin/soelim				text-groff-bin
+ ./usr/bin/sortinfo				text-texinfo-bin
+ ./usr/bin/tbl					text-groff-bin		groff
+-./usr/bin/texi2dvi				text-texinfo-bin
+-./usr/bin/texindex				text-texinfo-bin
++./usr/bin/texi2dvi			text-obsolete		obsolete
++./usr/bin/texindex			text-obsolete		obsolete
+ ./usr/bin/tfmtodit				text-groff-bin		groff
+ ./usr/bin/troff					text-groff-bin		groff
+ ./usr/bin/vgrind				text-groff-bin
+@@ -638,14 +638,14 @@
+ ./usr/share/me/sh.me				text-groff-share	share
+ ./usr/share/me/tbl.me				text-groff-share	share
+ ./usr/share/me/thesis.me			text-groff-share	share
+-./usr/share/misc/epsf.tex			text-texinfo-share	share
++./usr/share/misc/epsf.tex			text-obsolete		obsolete
+ ./usr/share/misc/eqnchar			text-groff-share	share
+ ./usr/share/misc/man.template			text-groff-share	share
+ ./usr/share/misc/mdoc.template			text-groff-share	share
+-./usr/share/misc/texinfo.cat			text-texinfo-share	share
+-./usr/share/misc/texinfo.dtd			text-texinfo-share	share
+-./usr/share/misc/texinfo.tex			text-texinfo-share	share
+-./usr/share/misc/texinfo.xsl			text-texinfo-share	share
++./usr/share/misc/texinfo.cat			text-obsolete		obsolete
++./usr/share/misc/texinfo.dtd			text-obsolete		obsolete
++./usr/share/misc/texinfo.tex			text-obsolete		obsolete
++./usr/share/misc/texinfo.xsl			text-obsolete		obsolete
+ ./usr/share/misc/vgrindefs			text-groff-share	share
+ ./usr/share/tmac/X.tmac				text-groff-share	share,groff
+ ./usr/share/tmac/Xps.tmac			text-groff-share	share,groff
+diff --git a/external/gpl2/Makefile b/external/gpl2/Makefile
+index bae7f7becff619da59c12e4ddde30e63770a278b..dfc3f342081cf132de11aab63cbf1afeb6ac6490 100644
+--- a/external/gpl2/Makefile
++++ b/external/gpl2/Makefile
+@@ -21,6 +21,9 @@ SUBDIR+=        groff
+ SUBDIR+=	dtc
+ .endif
+ 
+-SUBDIR+= gettext diffutils texinfo rcs send-pr
++# DER/32: no GNU userland. diff/diff3 are FreeBSD's (usr.bin/diff,
++# usr.bin/diff3), grep is NetBSD's BSD grep (MKBSDGREP), and the GNU
++# gettext tools, texinfo, RCS and send-pr are not built. GCC and binutils
++# stay, as on Alpine (external/gpl3).
+ 
+ .include <bsd.subdir.mk>

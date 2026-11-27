@@ -1,6 +1,6 @@
 upkg-index 1
 repo der32-extra
-timestamp 1795751899
+timestamp 1795812874
 
 name cmatrix
 version 2.0
@@ -12,7 +12,7 @@ maintainer DER/32 Project
 origin https://github.com/abishekvashok/cmatrix (tag v2.0)
 filename cmatrix-2.0-1-amd64.upkg
 size 21460
-sha256 f69bc2f08014b2c613fc470603ae3f472ff9e1e6434f0a4fd80e087a94a5b973
+sha256 2a469495d8283f5377ea93920ae79e138d457d25d08dfcb40f715614ab178c70
 
 name entr
 version 5.9
@@ -73,18 +73,6 @@ origin https://github.com/hboetes/mg (tag 20260719)
 filename mg-20260719-1-amd64.upkg
 size 101632
 sha256 d8543c4714370c9a0f35738f02657e2d360203728b310ef7d7567d4d43a1780d
-
-name nano
-version 9.3
-release 1
-arch amd64
-description GNU nano, the friendly terminal editor (DER/32's default EDITOR)
-license GPL-3.0-or-later
-maintainer DER/32 Project
-origin https://git.savannah.gnu.org/git/nano.git (commit 9816cdf590440147a54537c3a18f9ef4e28a07a5, version 9.3 per configure.ac)
-filename nano-9.3-1-amd64.upkg
-size 240716
-sha256 4086f76d523fa01cf9bfcd4bfc6c2a9e1578e114b96b163f68ae126f607e55f1
 
 name nnn
 version 5.1

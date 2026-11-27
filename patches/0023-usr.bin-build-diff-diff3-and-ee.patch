@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DER/32-Project <der32@users.noreply.github.com>
+Date: Fri, 27 Nov 2026 13:40:13 -0700
+Subject: [PATCH 23/23] usr.bin: build diff, diff3 and ee
+
+---
+ usr.bin/Makefile | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/usr.bin/Makefile b/usr.bin/Makefile
+index b340e17b362e7146b18204f2c19a471c77126a1a..785573d3dbc1f4bea2dfb53c5a50049e7db16e5c 100644
+--- a/usr.bin/Makefile
++++ b/usr.bin/Makefile
+@@ -8,8 +8,8 @@ SUBDIR= aiomixer apply asa at audio audiocfg \
+ 	bzip2 bzip2recover c11 c89 c99 cal calendar cap_mkdb cdplay \
+ 	checknr chflags chpass cksum cmp cleantags col colcrt colrm \
+ 	column comm compress config crunch csplit ctags cut cvslatest \
+-	dc derfetch deroff db dirname du \
+-	eject elf2aout elf2ecoff env error expand extattr \
++	dc derfetch deroff db diff diff3 dirname du \
++	ee eject elf2aout elf2ecoff env error expand extattr \
+ 	false fdformat fgen fincore find finger flock fmt fold fpr from \
+ 	fsplit fstat ftp gcore genassym gencat getaddrinfo getconf getent \
+ 	getopt gettext gprof \
