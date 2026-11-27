@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Fri, 20 Nov 2026 22:11:02 -0700
-Subject: [PATCH 11/15] etc/gettytab: ASCII login banner on the PC console
+Subject: [PATCH 11/16] etc/gettytab: ASCII login banner on the PC console
 
 wscons consoles are not UTF-8, so the em dash in the default banner
 showed as mojibake on ttyE*. The Pc entry now carries its own banner

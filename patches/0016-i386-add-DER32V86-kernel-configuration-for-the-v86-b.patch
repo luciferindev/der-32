@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DER/32-Project <der32@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 16:17:37 -0700
+Subject: [PATCH 16/16] i386: add DER32V86 kernel configuration for the v86
+ browser emulator
+
+v86 emulates a 32-bit PC. DER32V86 is GENERIC without ACPI and without
+MPBIOS (v86's MP table names I/O APIC pins that don't exist), so all
+interrupts use the 8259 PIC; the ISA SoundBlaster and floppy drivers are
+left out. For the in-browser DER/32 demo.
+---
+ sys/arch/i386/conf/DER32V86 | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+ create mode 100644 sys/arch/i386/conf/DER32V86
+
+diff --git a/sys/arch/i386/conf/DER32V86 b/sys/arch/i386/conf/DER32V86
+new file mode 100644
+index 0000000000000000000000000000000000000000..10f0cd7ce665415d1c3ea6cd061673749e794a20
+--- /dev/null
++++ b/sys/arch/i386/conf/DER32V86
+@@ -0,0 +1,24 @@
++#	$DER32: DER32V86,v 0.1 2026/11/26 $
++#
++# DER32V86 -- DER/32 kernel for the v86 in-browser x86 emulator.
++#
++# v86 emulates a 32-bit PC (no long mode), so the in-browser demo is an
++# i386 build of DER/32.  This is GENERIC with the parts v86 doesn't have
++# or doesn't need left out: no ACPI, whose probing is the slowest part of
++# a boot under a JavaScript emulator; and no MPBIOS, because v86's MP
++# table maps interrupts to I/O APIC pins that don't exist ("bad pin") and
++# the kernel faults once interrupts are on. With neither, every interrupt
++# goes through the 8259 PIC, like a plain uniprocessor PC. The ISA
++# SoundBlaster and floppy drivers are left out too (unused here). (MULTIPROCESSOR stays: i386 kernel preemption requires
++# it, and it runs fine on v86's single CPU.)
++
++include 	"arch/i386/conf/GENERIC"
++
++ident		"DER32V86"
++
++no acpi0	at mainbus0
++no options 	MPBIOS
++no sb0		at isa?
++no sb*		at isapnp?
++no fdc0		at isa?
++no fd*		at fdc?

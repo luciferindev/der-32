@@ -341,3 +341,30 @@ with a small test (`atomicio`-style call through a function pointer):
 no local `read` symbol, and `__chk_fail` still fires on overflow. The
 installer offers SSH again, and the install test checks that `sshd` runs
 and that `ssh-keygen -y` returns.
+
+## DER/32 in a browser tab (v86)
+
+v86 emulates a 32-bit PC, so the demo is an i386 build of the same tree
+(`scripts/build.sh webdemo`: i386 tools, userland without X11, the
+DER32V86 kernel from patch 0016), and `scripts/mkwebimage.sh` cuts it
+down to a 127 MiB disk (34 MiB gzipped): no headers, static libraries,
+manuals, firmware, BIND, DHCP server or compilers. It boots to a root
+shell in about 30 seconds under v86 in Node (headless test), on com0.
+
+What it took:
+
+* **MBR overwritten.** Running `installboot` on the finished disk wrote
+  the partition boot code over the MBR. On x86 it only goes into the
+  filesystem image, as NetBSD's Makefile.bootimage does.
+* **No ACPI, and no MPBIOS.** With ACPI off (v86 has none by default),
+  NetBSD read v86's MP table, which maps interrupts to I/O APIC pins that
+  don't exist (`mpbios: bad pin`); the kernel then faulted at the first
+  interrupt. DER32V86 drops MPBIOS too, so everything goes through the
+  8259 PIC. The ISA SoundBlaster and floppy drivers are out as well.
+  MULTIPROCESSOR stays: i386 preemption requires it.
+* **VGA console (open).** With `consdev=pc` the same kernel faults during
+  interrupt-driven device discovery and ddb's stack walk is garbage. The
+  web page uses the serial console in xterm.js instead.
+* `conf/mk.conf` sets `MKX11=yes`, which beats `build.sh -V`, so the i386
+  build gets its own copy with `MKX11=no`. `MKKERBEROS=no` breaks BIND's
+  libdns in this tree; it stays on.

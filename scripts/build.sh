@@ -14,6 +14,8 @@
 #   scripts/build.sh installer  USB installer image        -> out/images/*-install.img
 #   scripts/build.sh iso        live + install ISO         -> out/images/*.iso
 #   scripts/build.sh repo       signed test repository     -> out/repos
+#   scripts/build.sh webdemo    i386 build + small disk for the in-browser
+#                               (v86) demo               -> out/web/*.img.gz
 #   scripts/build.sh release    all of the above, in order
 #
 # Environment:
@@ -244,6 +246,27 @@ do_iso() {
 	sh "$ROOT/scripts/mkiso.sh"
 }
 
+# The in-browser demo: v86 emulates a 32-bit PC, so this is an i386 build
+# of the same tree (no X11), with the DER32V86 kernel, in out/i386.
+nbbuild_i386() {
+	: "${HOST_CFLAGS:=$(host_cflags)}"
+	export HOST_CFLAGS
+	cd "$SRC"
+	MAKECONF=$OUT/i386/mk.conf ./build.sh -U -u -N1 -j"$JOBS" -m i386 \
+	    -V MKMAN=no -V MKNLS=no -V MKCATPAGES=no -V MKCVS=no -V MKGCCCMDS=no \
+	    -O "$OUT/i386/obj" -T "$OUT/i386/tools" -D "$OUT/i386/destdir" \
+	    -R "$OUT/i386/release" "$@"
+}
+do_webdemo() {
+	need_patches
+	mkdir -p "$OUT/i386"
+	sed 's/^MKX11=yes.*/MKX11=no/' "$ROOT/conf/mk.conf" > "$OUT/i386/mk.conf"
+	run_logged webdemo-tools  nbbuild_i386 tools
+	run_logged webdemo-world  nbbuild_i386 distribution
+	run_logged webdemo-kernel nbbuild_i386 kernel=DER32V86
+	sh "$ROOT/scripts/mkwebimage.sh" serial
+}
+
 case "${1:-}" in
 check)   check_env ;;
 patches) sh "$ROOT/scripts/patches.sh" apply ;;
@@ -256,6 +279,7 @@ image)   do_image serial ;;
 image-pc) do_image pc ;;
 installer) do_image installer ;;
 iso)     do_iso ;;
+webdemo) do_webdemo ;;
 release)
 	check_env
 	do_tools; do_kernel; do_world; do_sets; do_repo
@@ -264,7 +288,7 @@ release)
 	ls -l "$OUT/images"
 	;;
 *)
-	sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '3,24p' "$0" | sed 's/^# \{0,1\}//'
 	exit 2
 	;;
 esac

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32 Project <der32@users.noreply.github.com>
 Date: Thu, 19 Nov 2026 21:00:00 -0700
-Subject: [PATCH 10/15] distrib/amd64: optional VGA/keyboard boot image
+Subject: [PATCH 10/16] distrib/amd64: optional VGA/keyboard boot image
 
 Preserve the original serial distribution and add DER32_CONSOLE=pc,
 which uses the PC boot console and a wscons login on ttyE0.
