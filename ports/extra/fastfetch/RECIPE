@@ -1,0 +1,10 @@
+name fastfetch
+version 2.71.0
+release 1
+description fastfetch, system information with Genesis the tortoise (knows DER/32 and upkg)
+license MIT
+maintainer DER/32 Project
+origin https://github.com/fastfetch-cli/fastfetch (tag 2.71.0)
+#@git https://github.com/fastfetch-cli/fastfetch 2.71.0 fastfetch-2.71.0
+source https://luciferindev.github.io/der-32/repo/distfiles/fastfetch-2.71.0.tar
+source_sha256 88d214d9605636329155f214f99c9baa7371b33decf7c996a08d192a694a3f77

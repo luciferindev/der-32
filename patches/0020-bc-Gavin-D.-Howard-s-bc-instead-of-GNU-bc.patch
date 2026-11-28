@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 13:39:54 -0700
-Subject: [PATCH 20/23] bc: Gavin D. Howard's bc instead of GNU bc
+Subject: [PATCH 20/24] bc: Gavin D. Howard's bc instead of GNU bc
 
 external/bsd/bc carried GNU bc (FSF copyright, relicensed BSD by its
 author for NetBSD). Replace it with Gavin Howard's bc 7.1.0 (BSD-2-Clause),

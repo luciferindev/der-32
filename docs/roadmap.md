@@ -70,7 +70,7 @@ evidence in `devlog.md`), **partial**, **planned**.
   banner is plain ASCII because wscons is not UTF-8. Real-hardware reports
   are still wanted.
 * **Installer**: done. `der32-install(8)` does GPT, BIOS + UEFI loaders,
-  sets, users, time zone, console, swap, and optionally X11 + XFCE,
+  sets, users, time zone, console, swap, and optionally X11 + XFCE or LXQt,
   interactively or from an answer file. It's tested end to end in QEMU
   (BIOS and OVMF UEFI). Missing: disk encryption (cgd), dual-boot (it
   always takes the whole disk), and Wi-Fi setup.
@@ -80,9 +80,14 @@ evidence in `devlog.md`), **partial**, **planned**.
   first login forces a change. The installer asks for one.
 * **Growing the root file system** of a `dd`'d disk image to the disk size
   is not automated. Use `der32-install` instead, which uses the whole disk.
-* **XFCE**: comes from NetBSD's binary packages over the network. The
-  download step can't be tested from the CI or build sandbox, so only the
-  X11 sets and the fallback path are tested.
+* **Desktops (XFCE, LXQt)**: come from NetBSD's binary packages over the
+  network. The download step can't be tested from the CI or build
+  sandbox, so only the X11 sets and the fallback path are tested.
+* **KDE Plasma**: an installer option as soon as NetBSD publishes binary
+  packages of `plasma6-plasma-desktop` (pkgsrc has the port; its package
+  builds don't produce one yet).
+* **fastfetch upstream**: send `ports/extra/fastfetch/der32.patch` (DER/32
+  detection, Genesis logo, upkg count) to fastfetch-cli.
 * **Package scripts**: by design upkg runs no install scripts. Services
   that need users or groups need a declarative mechanism
   (`user`/`group` keys in `+PKGINFO`), not shell hooks.

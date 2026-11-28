@@ -95,7 +95,7 @@ upkg 0.1</pre>
 <div id="main">
 <div class="post"><div class="t"><span class="ico">!</span> Install guide</div><div class="meta">Sticky &middot; Forum: Installation</div><div class="b">
 <p>DER/32 has a real installer now: <tt>der32-install</tt>. It asks a handful of questions, partitions
-the disk, installs the system, and makes it boot from both BIOS and UEFI. It can also put XFCE on it.</p>
+the disk, installs the system, and makes it boot from both BIOS and UEFI. It can also put XFCE or LXQt on it.</p>
 <p>Pick a medium: <a href="#usb">A. USB stick</a> (real PCs) &middot; <a href="#iso">B. ISO</a>
 (virtual machines, CDs) &middot; <a href="#tryit">C. no install at all</a>. Then
 <a href="#installer">run the installer</a>.</p>
@@ -120,7 +120,7 @@ At least 4&nbsp;GiB.</li>
 <li><b>Swap</b> size.</li>
 <li><b>Root password</b>, and optionally a <b>user</b> (added to group <tt>wheel</tt>, so they can
 <tt>su</tt>).</li>
-<li><b>DHCP</b>, <b>SSH server</b> and <b>XFCE</b> (yes/no each).</li>
+<li><b>DHCP</b> and <b>SSH server</b> (yes/no each), and a <b>desktop</b>: none, XFCE or LXQt.</li>
 </ul>
 <p>Then it shows a summary and waits for you to type <tt>erase wd0</tt> (with your disk's name).
 Nothing touches any disk before that. After that it:</p>
@@ -133,7 +133,7 @@ the user.</li>
 </ul>
 <p>Takes a few minutes. Then <tt>shutdown -r now</tt>, remove the medium, and log in to your new
 system. The full log is in <tt>/var/log/der32-install.log</tt>.</p></div></div>
-<div class="post"><div class="t"><span class="ico">X</span> The XFCE option</div><div class="b"><p>Say <tt>yes</tt> to XFCE and the installer adds the X11 sets from the medium, then fetches XFCE and its dependencies from NetBSD's binary package mirror with <tt>pkgin</tt>. That's a few hundred megabytes, so it needs a working network. When it's done, log in and run:</p><div class="term"><span class="p">$</span> startx</div><p>If the download fails, nothing else breaks: the X11 sets are installed and you can add the desktop later with <tt>pkgin install xfce4</tt>. Want a graphical login? Add <tt>xdm=YES</tt> to <tt>/etc/rc.conf</tt>.</p><div class="quote"><b>Honest status</b>The X11 sets and the fallback path are tested automatically. The XFCE download itself can't be, because the test machines have no route to the package mirror. Tell us how it goes on yours.</div></div></div>
+<div class="post"><div class="t"><span class="ico">X</span> Desktops: XFCE or LXQt</div><div class="b"><p>At the desktop question, answer <tt>xfce</tt> or <tt>lxqt</tt> (or <tt>none</tt>). The installer adds the X11 sets from the medium, then fetches the desktop and its dependencies from NetBSD's binary package mirror with <tt>pkgin</tt>: <tt>xfce4</tt>, or <tt>lxqt</tt> plus the Openbox window manager. That's a few hundred megabytes, so it needs a working network. When it's done, log in and run:</p><div class="term"><span class="p">$</span> startx</div><p>If the download fails, nothing else breaks: the X11 sets are installed and you can add the desktop later with <tt>pkgin install xfce4</tt> or <tt>pkgin install lxqt openbox</tt>. Want a graphical login? Add <tt>xdm=YES</tt> to <tt>/etc/rc.conf</tt>. KDE Plasma isn't offered: NetBSD has no binary packages of it yet.</p><div class="quote"><b>Honest status</b>The X11 sets and the fallback path are tested automatically. The desktop download itself can't be, because the test machines have no route to the package mirror. Tell us how it goes on yours.</div></div></div>
 <div class="post"><div class="t"><span class="ico">U</span> Unattended installs</div><div class="b"><p>Put the answers in a file and run <tt>der32-install -f answers</tt>:</p><div class="term">DISK=wd0
 CONFIRM=&quot;erase wd0&quot;
 HOSTNAME=tortoise
@@ -143,7 +143,7 @@ SWAP_MB=1024
 ROOT_PWHASH=&#x27;$argon2id$v=19$...&#x27;  # from: pwhash &#x27;your password&#x27;
 USERNAME=alice
 USER_PWHASH=&#x27;$argon2id$v=19$...&#x27;
-DHCP=yes XFCE=no</div><p>Details: <a href="man-der32-install.8.html">der32-install(8)</a>. This is how the automated tests install DER/32 on every build.</p></div></div>
+DHCP=yes DESKTOP=none   # or xfce, lxqt</div><p>Details: <a href="man-der32-install.8.html">der32-install(8)</a>. This is how the automated tests install DER/32 on every build.</p></div></div>
 <a id="tryit"></a>
 <div class="post"><div class="t"><span class="ico">C</span> C. No install: just run it</div><div class="b"><p>Quickest: <a href="https://claude.ai/artifact/FjWmJDL9qsgu59V4QFKVVQ">boot it in your browser</a> (an i386 build in the v86 emulator; log in as <tt>root</tt>). For the real amd64 system, the disk images are ready-made. In QEMU on the build host:</p><div class="term"><span class="p">$</span> make qemu  <span class="c"># serial console on this terminal; Ctrl-A X quits</span>
 <span class="p">$</span> make qemu-pc  <span class="c"># a window with screen and keyboard</span></div><p>On first login with <tt>root</tt> / <tt>der32</tt>, the disk images make you choose a new root password. The live ISO and the USB installer don't, because they're throwaway systems.</p></div></div>

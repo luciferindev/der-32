@@ -1,0 +1,35 @@
+# fastfetch: CMake, and it needs a C23 compiler, which DER/32's GCC 10 is
+# not. The repository build cross-compiles it with the build host's Clang
+# against the DER/32 sysroot, linking with DER/32's own ld. "upkg build
+# fastfetch" on DER/32 itself needs a C23 compiler and CMake from pkgsrc.
+#
+# der32.patch teaches it DER/32: the OS (uname DER32, kern.der32.release
+# and .codename), Genesis as the built-in logo, and upkg's package count.
+patch -p1 -s < "$PORTDIR/der32.patch"
+
+if [ -n "${CONFIGURE_HOST:-}" ]; then
+	sysroot=$(printf '%s\n' $CC | sed -n 's/^--sysroot=//p')
+	ld=$(command -v "$CONFIGURE_HOST-ld")
+	[ -n "$sysroot" ] && [ -n "$ld" ] || { echo "fastfetch: no sysroot or $CONFIGURE_HOST-ld" >&2; exit 1; }
+	command -v clang >/dev/null || { echo "fastfetch: needs clang (C23) on the build host" >&2; exit 1; }
+	cc="clang --target=x86_64-unknown-netbsd10.0 --sysroot=$sysroot --ld-path=$ld"
+	cross="-DCMAKE_SYSTEM_NAME=NetBSD -DCMAKE_SYSTEM_PROCESSOR=x86_64
+	    -DCMAKE_SYSROOT=$sysroot -DCMAKE_FIND_ROOT_PATH=$sysroot
+	    -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER
+	    -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY
+	    -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY"
+else
+	cc=${CC:-cc}
+	cross=
+fi
+CC=$cc cmake -S . -B _build $cross -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX="$PREFIX" -DBUILD_TESTS=OFF -DBUILD_FLASHFETCH=OFF \
+    -DENABLE_SYSTEM_YYJSON=OFF
+cmake --build _build --target fastfetch -j 4
+
+mkdir -p "$DESTDIR$PREFIX/bin" "$DESTDIR$PREFIX/man/man1" \
+    "$DESTDIR$PREFIX/share/fastfetch" "$DESTDIR$PREFIX/share/doc/fastfetch"
+install -m 755 _build/fastfetch "$DESTDIR$PREFIX/bin/fastfetch"
+install -m 644 _build/fastfetch.1 "$DESTDIR$PREFIX/man/man1/fastfetch.1"
+cp -R presets "$DESTDIR$PREFIX/share/fastfetch/"
+install -m 644 LICENSE README.md "$DESTDIR$PREFIX/share/doc/fastfetch/"

@@ -199,7 +199,8 @@ upkg 0.1</pre>
       explicit request.</dd>
   <dt><a class="permalink" href="#repo_list"><code class="Cm" id="repo_list">repo
     list</code></a> |
-    <a class="permalink" href="#add"><code class="Cm" id="add">add</code></a>
+    <a class="permalink" href="#defaults"><code class="Cm" id="defaults">defaults</code></a>
+    | <a class="permalink" href="#add"><code class="Cm" id="add">add</code></a>
     <var class="Ar">name url</var> [<code class="Fl">-p</code>
     <var class="Ar">prio</var>] [<code class="Fl">-k</code>
     <var class="Ar">key</var>]
@@ -208,7 +209,10 @@ upkg 0.1</pre>
     <var class="Ar">name</var> | <var class="Ar">disable</var>
     <var class="Ar">name</var> | <var class="Ar">priority</var>
     <var class="Ar">name n</var></dt>
-  <dd>Manage repositories.</dd>
+  <dd>Manage repositories. <code class="Cm">defaults</code> adds whichever of
+      the official repositories (see
+      <a class="Sx" href="#DEFAULT_REPOSITORIES">DEFAULT REPOSITORIES</a>) is
+      not configured, and writes <span class="Pa">repos.conf</span>.</dd>
   <dt><a class="permalink" href="#keygen"><code class="Cm" id="keygen">keygen</code></a>
     <var class="Ar">prefix</var></dt>
   <dd>Create <var class="Ar">prefix</var>.key and
@@ -232,13 +236,46 @@ upkg 0.1</pre>
 </dl>
 </section>
 <section class="Sh">
+<h1 class="Sh" id="DEFAULT_REPOSITORIES"><a class="permalink" href="#DEFAULT_REPOSITORIES">DEFAULT
+  REPOSITORIES</a></h1>
+Without a <span class="Pa">repos.conf</span>, upkg uses the official DER/32
+  repositories, built in:
+<table class="Bl-column Bd-indent">
+  <tr>
+    <td><b class="Sy">name</b></td>
+    <td><b class="Sy">priority</b></td>
+  </tr>
+  <tr>
+    <td>der32-core</td>
+    <td>120</td>
+  </tr>
+  <tr>
+    <td>der32-extra</td>
+    <td>90</td>
+  </tr>
+  <tr>
+    <td>der32-community</td>
+    <td>60</td>
+  </tr>
+</table>
+<p class="Pp">Each URL is
+    <var class="Ar">mirror</var>/<var class="Ar">release</var>/<var class="Ar">arch</var>/<var class="Ar">name</var>,
+    for example
+    <a class="Lk" href="https://luciferindev.github.io/der-32/repo/0.1/amd64/core">https://luciferindev.github.io/der-32/repo/0.1/amd64/core</a>.
+    The <code class="Cm">mirror</code> option in
+    <span class="Pa">upkg.conf</span> replaces the base URL; the architecture
+    follows <code class="Cm">arch</code>. Their indexes are signed with the
+    DER/32 release key,
+    <span class="Pa">/etc/upkg/keys/der32-release.pub</span>.</p>
+</section>
+<section class="Sh">
 <h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
 <dl class="Bl-tag Bl-compact">
   <dt><span class="Pa">/etc/upkg/upkg.conf</span></dt>
   <dd>options: <code class="Cm">arch</code>, <code class="Cm">prefixes</code>,
       <code class="Cm">portsdir</code>, <code class="Cm">builddir</code>,
       <code class="Cm">build_user</code>, <code class="Cm">ca_file</code>,
-      <code class="Cm">allow_http</code></dd>
+      <code class="Cm">allow_http</code>, <code class="Cm">mirror</code></dd>
   <dt><span class="Pa">/etc/upkg/repos.conf</span></dt>
   <dd>repositories: <code class="Cm">url</code>,
       <code class="Cm">priority</code>, <code class="Cm">enabled</code>,

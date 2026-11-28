@@ -4,7 +4,8 @@ DER/32 installer test.
 
 1. Boots the live + install ISO in QEMU with an empty 8 GiB virtio disk,
    logs in, and runs der32-install unattended (answer file written on the
-   guest) with a user, a time zone, swap and, by default, the XFCE option.
+   guest) with a user, a time zone, swap and, by default, the LXQt desktop
+   option (DER32_TEST_DESKTOP=xfce|lxqt|none).
 2. Boots the installed disk with legacy BIOS and checks the result.
 3. Boots it again with UEFI firmware (OVMF), if available.
 
@@ -23,7 +24,7 @@ from qemulib import Session, OVMF_CODE  # noqa: E402
 ISO = sys.argv[1]
 WORK = sys.argv[2] if len(sys.argv) > 2 else "out/install-test"
 LOGDIR = os.environ.get("LOGDIR", "out/logs")
-XFCE = os.environ.get("DER32_TEST_XFCE", "yes")
+DESKTOP = os.environ.get("DER32_TEST_DESKTOP", "lxqt")
 # Development shortcut: run this installer script instead of the one on
 # the medium (typed into the guest over the serial line).
 OVERRIDE = os.environ.get("DER32_INSTALLER")
@@ -88,7 +89,7 @@ try:
         f"DISK={tdisk}", f"CONFIRM='erase {tdisk}'", "HOSTNAME=tortoise",
         "TIMEZONE=America/Boise", "CONSOLE=serial", "SWAP_MB=512",
         "ROOT_PWHASH='$rh'", "USERNAME=alice", "USER_PWHASH='$uh'",
-        "DHCP=yes", "SSHD=yes", f"XFCE={XFCE}",
+        "DHCP=yes", "SSHD=yes", f"DESKTOP={DESKTOP}",
     ]
     s.run("rm -f /tmp/ans")
     for a in answers:
@@ -153,9 +154,15 @@ def boot_installed(tag, uefi):
                   rx=r"OS: DER/32 0\.1 Genesis")
         check_cmd(s, f"[{tag}] install log kept", "test -s /var/log/der32-install.log && echo ok",
                   want="ok")
-        if XFCE == "yes":
-            check_cmd(s, f"[{tag}] X11 sets installed (XFCE option)",
+        if DESKTOP != "none":
+            name = {"xfce": "XFCE", "lxqt": "LXQt"}[DESKTOP]
+            check_cmd(s, f"[{tag}] X11 sets installed ({name} option)",
                       "test -x /usr/X11R7/bin/Xorg && echo ok", want="ok")
+            # the test machines have no internet, so the packages can't come;
+            # the installer must say so and say how to add them later
+            pkgs = {"xfce": "xfce4", "lxqt": "lxqt openbox"}[DESKTOP]
+            check_cmd(s, f"[{tag}] {name}: no network, so the log says how to finish",
+                      f"grep -c 'pkgin install {pkgs}' /var/log/der32-install.log", want="1")
         if uefi:
             check_cmd(s, f"[{tag}] booted through UEFI",
                       "sysctl -n machdep.bootmethod", want="UEFI")

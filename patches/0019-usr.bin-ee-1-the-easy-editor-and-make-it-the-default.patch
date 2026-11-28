@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 13:39:53 -0700
-Subject: [PATCH 19/23] usr.bin: ee(1), the easy editor, and make it the
+Subject: [PATCH 19/24] usr.bin: ee(1), the easy editor, and make it the
  default EDITOR
 
 ee from FreeBSD's contrib/ee (BSD-licensed, Hugh Mahon) at FreeBSD commit

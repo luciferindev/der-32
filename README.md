@@ -37,14 +37,15 @@ login:
   from the project site, and a copy ships on every medium.
 * **der32-install**: a real installer. It sets up GPT, makes the disk boot
   from both BIOS and UEFI, installs the sets, and creates users. It can
-  optionally turn on DHCP and the SSH server, and add X11 and the XFCE
-  desktop.
+  optionally turn on DHCP and the SSH server, and add X11 and a desktop:
+  XFCE or LXQt.
 
 ## Install
 
 Boot the USB installer image or the ISO, log in as `root` (password
 `der32`), and run `der32-install`. It asks for a disk, a hostname, the root
-password and a user, and whether you want DHCP, SSH and XFCE. The
+password and a user, whether you want DHCP and SSH, and a desktop (none,
+XFCE or LXQt). The
 [install guide](https://luciferindev.github.io/der-32/install.html) has the
 details. Images come from the
 [releases page](https://github.com/luciferindev/der-32/releases), or you can
@@ -144,7 +145,7 @@ What's in them:
 | repository | packages |
 |---|---|
 | core | `lua` 5.4.7, `der32-hello` |
-| extra | `htop`, `jq`, `mg`, `entr`, `nnn`, `tree`, `lua-hello`, `sl`, `cmatrix` |
+| extra | `fastfetch` (Genesis logo, counts upkg packages), `htop`, `jq`, `mg`, `entr`, `nnn`, `tree`, `lua-hello`, `sl`, `cmatrix` |
 | community | `der32-hello` 1.1 |
 
 See [docs/packages.md](docs/packages.md) for the package and repository

@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: DER/32-Project <der32@users.noreply.github.com>
+Date: Fri, 27 Nov 2026 18:22:32 -0700
+Subject: [PATCH 24/24] etc/rc.d: drop ordering on ntpdate, which is gone
+
+kdc and rpcbind required ntpdate and rtclocaltime ordered itself before
+it; with OpenNTPD there is no ntpdate script, so rcorder reported a
+failure on every boot.
+---
+ etc/rc.d/kdc          | 2 +-
+ etc/rc.d/rpcbind      | 2 +-
+ etc/rc.d/rtclocaltime | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/etc/rc.d/kdc b/etc/rc.d/kdc
+index d578e39c9de5d71dcb6858506017c1fdea76661a..558d92fa608cf161d272fa20e062ae4d2f40842b 100755
+--- a/etc/rc.d/kdc
++++ b/etc/rc.d/kdc
+@@ -4,7 +4,7 @@
+ #
+ 
+ # PROVIDE: kdc
+-# REQUIRE: NETWORKING syslogd ntpdate
++# REQUIRE: NETWORKING syslogd
+ # BEFORE:  SERVERS
+ 
+ $_rc_subr_loaded . /etc/rc.subr
+diff --git a/etc/rc.d/rpcbind b/etc/rc.d/rpcbind
+index a664176b1365263d9dce92048d7ce957694b6ad7..a4b623c18d1d25329813dc1161e449c068a2beb7 100755
+--- a/etc/rc.d/rpcbind
++++ b/etc/rc.d/rpcbind
+@@ -4,7 +4,7 @@
+ #
+ 
+ # PROVIDE: rpcbind
+-# REQUIRE: NETWORKING ntpdate syslogd named ppp
++# REQUIRE: NETWORKING syslogd named ppp
+ 
+ $_rc_subr_loaded . /etc/rc.subr
+ 
+diff --git a/etc/rc.d/rtclocaltime b/etc/rc.d/rtclocaltime
+index 9c60875dd8837583eb9b018948f37d37c658de3d..595c211ff1ac68d5df27978dd6251cebb4233570 100755
+--- a/etc/rc.d/rtclocaltime
++++ b/etc/rc.d/rtclocaltime
+@@ -5,7 +5,7 @@
+ 
+ # PROVIDE: rtclocaltime
+ # REQUIRE: mountcritremote
+-# BEFORE:  ntpdate ntpd
++# BEFORE:  ntpd
+ 
+ $_rc_subr_loaded . /etc/rc.subr
+ 

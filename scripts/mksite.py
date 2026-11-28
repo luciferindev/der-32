@@ -168,7 +168,7 @@ faq = [
        "tested in QEMU. Reports from real hardware are welcome on the "
        f'<a href="{GH}/issues">bug tracker</a>.</p>'),
     qa("What are the requirements?",
-       "<p>An x86-64 CPU, 1&nbsp;GiB of RAM (2&nbsp;GiB for XFCE), and a disk of at least 4&nbsp;GiB "
+       "<p>An x86-64 CPU, 1&nbsp;GiB of RAM (2&nbsp;GiB for a desktop), and a disk of at least 4&nbsp;GiB "
        "(16&nbsp;GiB or more is comfortable). BIOS and UEFI both work. Secure Boot must be off.</p>"),
     qa("I only see a blank screen / no login on my monitor.",
        "<p>The USB installer and the ISO pick the console at boot. With BIOS it's the serial port if a "
@@ -193,8 +193,14 @@ faq = [
        "<tt>sshd=YES</tt> to <tt>/etc/rc.conf</tt> and run <tt>service sshd start</tt>. (Early 0.1 builds hung "
        "loading SSH keys; that was a NetBSD 10 fortify-header bug, fixed in patch 0015.)</p>"),
     qa("Where's X11 / a desktop?",
-       "<p>Answer <tt>yes</tt> to XFCE in <tt>der32-install</tt>. You get the X11 sets plus XFCE from "
-       "NetBSD's binary packages, then run <tt>startx</tt>. The live media stay console-only.</p>"),
+       "<p>Pick <tt>xfce</tt> or <tt>lxqt</tt> at the desktop question in <tt>der32-install</tt>. You "
+       "get the X11 sets plus that desktop from NetBSD's binary packages, then run <tt>startx</tt>. The "
+       "live media stay console-only.</p>"),
+    qa("What about KDE Plasma?",
+       "<p>Not yet. pkgsrc has Plasma 6, but NetBSD publishes no binary packages of the Plasma desktop "
+       "itself, so there's nothing for the installer to download, and building it from source means Qt6 "
+       "plus dozens of KDE Frameworks. When NetBSD's package builds ship it, it becomes an installer "
+       "option. LXQt is the closest thing today: also Qt, much lighter.</p>"),
     qa("How do I change the system's settings?",
        "<p>The NetBSD way: <tt>/etc/rc.conf</tt> for services, <tt>/etc/sysctl.conf</tt> for kernel "
        "tunables, <tt>/etc/fstab</tt> for mounts. See the <a href=\"cheatsheet.html\">cheat sheet</a>.</p>"),
@@ -207,7 +213,7 @@ faq = [
        "The two never touch each other's files.</p>"),
     qa("What's in the DER/32 repositories?",
        "<p><b>core</b>: <tt>lua</tt>, <tt>der32-hello</tt>. <b>extra</b>: <tt>htop</tt>, <tt>jq</tt>, "
-       "<tt>mg</tt> (a small Emacs), <tt>entr</tt>, <tt>nnn</tt>, <tt>tree</tt>, <tt>lua-hello</tt>, and the "
+       "<tt>fastfetch</tt> (with the Genesis logo built in), <tt>mg</tt> (a small Emacs), <tt>entr</tt>, <tt>nnn</tt>, <tt>tree</tt>, <tt>lua-hello</tt>, and the "
        "important ones: <tt>sl</tt> and <tt>cmatrix</tt>. Everything else comes from NetBSD's packages via "
        "<tt>pkgin</tt>. <tt>upkg search</tt> lists them all.</p>"),
     qa("Will NetBSD binaries run on DER/32?",
@@ -300,7 +306,8 @@ cs = [
     post("System", ref([
         ("derfetch", "system info and the tortoise (<tt>-l</tt> no logo, <tt>-n</tt> no colour)"),
         ("der32-install", "install DER/32 to a disk (from the USB stick or ISO)"),
-        ("startx", "start X (XFCE, if you installed it)"),
+        ("startx", "start X (XFCE or LXQt, if you installed one)"),
+        ("upkg install fastfetch", "fastfetch, which knows DER/32: Genesis logo, upkg package count"),
         ("uname -a", "kernel name, release, version"),
         ("sysctl kern.der32", "DER/32 release name and codename"),
         ("cat /etc/release", "release and build information"),
@@ -389,7 +396,7 @@ page("man.html", "Man pages", "man.html",
 inst = [
     post("Install guide", """
 <p>DER/32 has a real installer now: <tt>der32-install</tt>. It asks a handful of questions, partitions
-the disk, installs the system, and makes it boot from both BIOS and UEFI. It can also put XFCE on it.</p>
+the disk, installs the system, and makes it boot from both BIOS and UEFI. It can also put XFCE or LXQt on it.</p>
 <p>Pick a medium: <a href="#usb">A. USB stick</a> (real PCs) &middot; <a href="#iso">B. ISO</a>
 (virtual machines, CDs) &middot; <a href="#tryit">C. no install at all</a>. Then
 <a href="#installer">run the installer</a>.</p>
@@ -432,7 +439,7 @@ At least 4&nbsp;GiB.</li>
 <li><b>Swap</b> size.</li>
 <li><b>Root password</b>, and optionally a <b>user</b> (added to group <tt>wheel</tt>, so they can
 <tt>su</tt>).</li>
-<li><b>DHCP</b>, <b>SSH server</b> and <b>XFCE</b> (yes/no each).</li>
+<li><b>DHCP</b> and <b>SSH server</b> (yes/no each), and a <b>desktop</b>: none, XFCE or LXQt.</li>
 </ul>
 <p>Then it shows a summary and waits for you to type <tt>erase wd0</tt> (with your disk's name).
 Nothing touches any disk before that. After that it:</p>
@@ -446,16 +453,18 @@ the user.</li>
 <p>Takes a few minutes. Then <tt>shutdown -r now</tt>, remove the medium, and log in to your new
 system. The full log is in <tt>/var/log/der32-install.log</tt>.</p>""", icon="!", anchor="installer"),
 
-    post("The XFCE option", "<p>Say <tt>yes</tt> to XFCE and the installer adds the X11 sets from "
-         "the medium, then fetches XFCE and its dependencies from NetBSD's binary package mirror "
-         "with <tt>pkgin</tt>. That's a few hundred megabytes, so it needs a working network. "
-         "When it's done, log in and run:</p>"
+    post("Desktops: XFCE or LXQt", "<p>At the desktop question, answer <tt>xfce</tt> or <tt>lxqt</tt> "
+         "(or <tt>none</tt>). The installer adds the X11 sets from the medium, then fetches the desktop "
+         "and its dependencies from NetBSD's binary package mirror with <tt>pkgin</tt>: <tt>xfce4</tt>, "
+         "or <tt>lxqt</tt> plus the Openbox window manager. That's a few hundred megabytes, so it needs "
+         "a working network. When it's done, log in and run:</p>"
          + term("$ startx")
          + "<p>If the download fails, nothing else breaks: the X11 sets are installed and you can "
-           "add the desktop later with <tt>pkgin install xfce4</tt>. Want a graphical login? Add "
-           "<tt>xdm=YES</tt> to <tt>/etc/rc.conf</tt>.</p>"
+           "add the desktop later with <tt>pkgin install xfce4</tt> or <tt>pkgin install lxqt openbox</tt>. "
+           "Want a graphical login? Add <tt>xdm=YES</tt> to <tt>/etc/rc.conf</tt>. KDE Plasma isn't "
+           "offered: NetBSD has no binary packages of it yet.</p>"
            "<div class=\"quote\"><b>Honest status</b>The X11 sets and the fallback path are tested "
-           "automatically. The XFCE download itself can't be, because the test machines have no "
+           "automatically. The desktop download itself can't be, because the test machines have no "
            "route to the package mirror. Tell us how it goes on yours.</div>", icon="X"),
 
     post("Unattended installs", "<p>Put the answers in a file and run <tt>der32-install -f answers</tt>:</p>"
@@ -469,7 +478,7 @@ SWAP_MB=1024
 ROOT_PWHASH='$argon2id$v=19$...'  # from: pwhash 'your password'
 USERNAME=alice
 USER_PWHASH='$argon2id$v=19$...'
-DHCP=yes XFCE=no""")
+DHCP=yes DESKTOP=none   # or xfce, lxqt""")
          + '<p>Details: <a href="man-der32-install.8.html">der32-install(8)</a>. This is how the '
            "automated tests install DER/32 on every build.</p>", icon="U"),
 

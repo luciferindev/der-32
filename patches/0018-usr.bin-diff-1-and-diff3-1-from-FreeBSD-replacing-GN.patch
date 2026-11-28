@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 13:39:52 -0700
-Subject: [PATCH 18/23] usr.bin: diff(1) and diff3(1) from FreeBSD, replacing
+Subject: [PATCH 18/24] usr.bin: diff(1) and diff3(1) from FreeBSD, replacing
  GNU diffutils
 
 BSD-licensed diff (originally OpenBSD's) and diff3 from FreeBSD commit

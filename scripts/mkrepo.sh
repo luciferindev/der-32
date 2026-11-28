@@ -146,6 +146,7 @@ build_port extra     "$ROOT/ports/extra/entr"
 build_port extra     "$ROOT/ports/extra/mg"
 build_port extra     "$ROOT/ports/extra/jq"
 build_port extra     "$ROOT/ports/extra/htop"
+build_port extra     "$ROOT/ports/extra/fastfetch"
 # a newer der32-hello in the lowest-priority repository: exercises
 # repository priority and explicit repository selection on DER/32
 build_port community "$ROOT/ports/core/der32-hello" 1.1

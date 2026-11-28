@@ -309,6 +309,8 @@ try:
     check_cmd("upkg install htop jq mg entr sl cmatrix",
               "upkg install htop jq mg entr sl cmatrix >/dev/null && upkg list | wc -l",
               want="6", timeout=600)
+    check_cmd("boot was clean: no rc.d component reported a failure",
+              "grep -c 'reported failures' /var/run/rc.log", want="0", status=1)
     check_cmd("EDITOR is ee, which is in base", "echo $EDITOR; command -v ee", want="ee\n/usr/bin/ee")
 
     # no GNU userland: the BSD replacements work
@@ -328,6 +330,14 @@ try:
               "do command -v $p; done | wc -l", want="0")
     check_cmd("jq runs", "echo '{\"a\":[1,2]}' | jq -M -c .a", want="[1,2]")
     check_cmd("htop runs", "htop --version | head -1", rx=r"^htop 3\.5\.3")
+    check_cmd("upkg install fastfetch", "upkg install fastfetch >/dev/null && fastfetch --version",
+              rx=r"^fastfetch 2\.71\.0", timeout=300)
+    check_cmd("fastfetch knows DER/32 (OS, codename)", "fastfetch --pipe -l none -s os",
+              rx=r"OS: DER/32 0\.1 \(Genesis\) amd64")
+    check_cmd("fastfetch counts upkg packages", "fastfetch --pipe -l none -s packages",
+              rx=r"Packages: \d+ \(upkg\)")
+    check_cmd("fastfetch picks Genesis as the logo", "fastfetch --pipe -s none 2>/dev/null | head -3",
+              rx=r"_\.-''''-\._")
     check_cmd("cmatrix runs", "cmatrix -V | head -1", rx=r"version 2\.0")
     check_cmd("entr runs", "entr 2>&1 | head -1", rx=r"5\.9")
     check_cmd("mg, sl, cmatrix link against base libraries",

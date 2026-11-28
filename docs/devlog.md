@@ -406,3 +406,22 @@ Things that went away with them: `ident` (RCS), `msgfmt`/`xgettext`
 `ntpdate`/`ntpq`/`sntp`. pico, the editor nano clones, would have been
 the funnier Alpine answer (it's from Alpine the mail client), but its
 source wasn't reachable from the build host.
+
+## fastfetch, and a desktop choice
+
+**fastfetch** (`extra`, 2.71.0) is the first package built with the build
+host's Clang instead of DER/32's GCC: fastfetch requires C23, which GCC 10
+predates. Clang 18 targets `x86_64-unknown-netbsd10.0` against the DER/32
+sysroot and links with DER/32's own `x86_64--netbsd-ld`; the result links
+only libc and runs on the base system (image test). The port carries
+`der32.patch`: `uname` → `DER32` makes the OS "DER/32" (release and
+codename from `kern.der32.*`), Genesis becomes the built-in `der32` logo
+picked automatically, and the packages module counts upkg's SQLite
+database.
+
+**Desktops.** The installer's XFCE yes/no became `DESKTOP=none|xfce|lxqt`
+(`XFCE=yes` from older answer files still works). LXQt comes from pkgsrc's
+`meta-pkgs/lxqt` plus Openbox, and both desktops get dbus. KDE Plasma was
+asked for too, but pkgsrc's `plasma6-plasma-desktop` and
+`plasma6-plasma-workspace` have no binary packages for any NetBSD release,
+so an installer option would always fail; it waits for NetBSD's builds.

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Fri, 20 Nov 2026 22:12:31 -0700
-Subject: [PATCH 13/23] distrib/amd64/der32image: GPT + UEFI, installer
+Subject: [PATCH 13/24] distrib/amd64/der32image: GPT + UEFI, installer
  variant, first-boot password
 
 * Images are GPT with a hybrid MBR and an EFI system partition, so they

@@ -8,7 +8,7 @@
 # FFSv2 root), makes it bootable from both BIOS and UEFI, extracts the
 # release sets, and configures the new system: hostname, time zone,
 # root password, a user, console, network, and optionally the X11 sets
-# plus the XFCE desktop from NetBSD's binary packages.
+# plus the XFCE or LXQt desktop from NetBSD's binary packages.
 #
 # Interactive by default.  "der32-install -f answers" reads the same
 # settings from a file of sh assignments instead (see der32-install(8)).
@@ -33,7 +33,7 @@ X11_SETS="xbase xcomp xetc xfont xserver"
 # ------------------------------------------------------------------ helpers
 
 die()  { echo "$PROG: $*" >&2; cleanup; exit 1; }
-say()  { printf '%s\n' "$*"; }
+say()  { printf '%s\n' "$*"; printf '%s\n' "$*" >> "$LOG" 2>/dev/null; }
 step() { printf '\n==> %s\n' "$*"; echo "==> $*" >> "$LOG"; }
 run()  { echo "+ $*" >> "$LOG"; "$@" >> "$LOG" 2>&1 || die "failed: $* (see $LOG)"; }
 
@@ -238,8 +238,30 @@ fi
 step "Network and extras"
 yesno DHCP "Configure the network with DHCP at boot" yes
 yesno SSHD "Start the SSH server at boot" no
-yesno XFCE "Install the XFCE desktop (X11 sets + packages from cdn.NetBSD.org, needs internet)" no
-if [ "$XFCE" = yes ]; then
+# Desktop: X11 sets from the medium, the desktop itself from NetBSD's
+# binary packages. XFCE=yes (0.1 answer files) still means DESKTOP=xfce.
+[ -z "${DESKTOP-}" ] && [ "${XFCE-}" = yes ] && DESKTOP=xfce
+while :; do
+	ask DESKTOP "Desktop: none, xfce or lxqt (X11 + packages from cdn.NetBSD.org, needs internet)" none
+	case "$DESKTOP" in
+	none|xfce|lxqt) break ;;
+	[Nn][Oo][Nn][Ee]|[Nn][Oo]|"") DESKTOP=none; break ;;
+	[Xx][Ff][Cc][Ee]) DESKTOP=xfce; break ;;
+	[Ll][Xx][Qq][Tt]) DESKTOP=lxqt; break ;;
+	esac
+	[ -n "$UNATTENDED" ] && die "DESKTOP must be none, xfce or lxqt"
+	case "$DESKTOP" in
+	[Kk][Dd][Ee]*|*[Pp][Ll][Aa][Ss][Mm][Aa]*)
+		echo "  KDE Plasma isn't offered: NetBSD has no binary packages of it yet." ;;
+	*)	echo "  Answer none, xfce or lxqt." ;;
+	esac
+	DESKTOP=
+done
+case $DESKTOP in
+xfce)	DESKTOP_NAME=XFCE DESKTOP_PKGS=xfce4 DESKTOP_START=startxfce4 ;;
+lxqt)	DESKTOP_NAME=LXQt DESKTOP_PKGS="lxqt openbox" DESKTOP_START=startlxqt ;;
+esac
+if [ "$DESKTOP" != none ]; then
 	for s in $X11_SETS; do
 		[ -f "$SETSDIR/$s.tar.xz" ] || die "X11 set $s.tar.xz missing from $SETSDIR"
 	done
@@ -252,7 +274,7 @@ cat <<EOF
   Time zone:   $TIMEZONE
   Console:     $CONSOLE
   User:        ${USERNAME:-none}
-  DHCP:        $DHCP    SSH: $SSHD    XFCE: $XFCE
+  DHCP:        $DHCP    SSH: $SSHD    Desktop: $DESKTOP
 EOF
 CONFIRM_WANT="erase $DISK"
 if [ -z "$UNATTENDED" ] || [ "$CONFIRM" != "$CONFIRM_WANT" ]; then
@@ -303,7 +325,7 @@ extract() {
 }
 step "Installing the release sets"
 for s in $BASE_SETS; do extract "$s"; done
-if [ "$XFCE" = yes ]; then
+if [ "$DESKTOP" != none ]; then
 	for s in $X11_SETS; do extract "$s"; done
 fi
 # DER/32's own pieces that come with the medium rather than a set.
@@ -380,10 +402,10 @@ if [ -n "$USERNAME" ]; then
 fi
 run inroot certctl rehash
 
-# ------------------------------------------------------------------ XFCE
+# ------------------------------------------------------------------ desktop
 
-if [ "$XFCE" = yes ]; then
-	step "XFCE desktop (from cdn.NetBSD.org; this takes a while)"
+if [ "$DESKTOP" != none ]; then
+	step "$DESKTOP_NAME desktop (from cdn.NetBSD.org; this takes a while)"
 	if ! route -n get default >/dev/null 2>&1; then
 		say "  bringing up the network with dhcpcd"
 		dhcpcd -w -t 30 >> "$LOG" 2>&1
@@ -392,8 +414,8 @@ if [ "$XFCE" = yes ]; then
 	mount -t ptyfs ptyfs "$TARGET/dev/pts" 2>/dev/null
 	if inroot pkg_add pkgin >> "$LOG" 2>&1 &&
 	   inroot pkgin -y update >> "$LOG" 2>&1 &&
-	   inroot pkgin -y install xfce4 >> "$LOG" 2>&1; then
-		# pkgsrc keeps rc.d scripts as examples; XFCE needs dbus.
+	   inroot pkgin -y install $DESKTOP_PKGS >> "$LOG" 2>&1; then
+		# pkgsrc keeps rc.d scripts as examples; both desktops need dbus.
 		for s in dbus; do
 			[ -f "$TARGET/usr/pkg/share/examples/rc.d/$s" ] &&
 			    cp "$TARGET/usr/pkg/share/examples/rc.d/$s" "$TARGET/etc/rc.d/$s"
@@ -401,17 +423,17 @@ if [ "$XFCE" = yes ]; then
 		echo "dbus=YES" >> "$TARGET/etc/rc.conf"
 		for h in "$TARGET/root" ${USERNAME:+"$TARGET/home/$USERNAME"} "$TARGET/etc/skel"; do
 			[ -d "$h" ] || continue
-			printf 'exec startxfce4\n' > "$h/.xinitrc"
-			printf '#!/bin/sh\nexec startxfce4\n' > "$h/.xsession"
+			printf 'exec %s\n' "$DESKTOP_START" > "$h/.xinitrc"
+			printf '#!/bin/sh\nexec %s\n' "$DESKTOP_START" > "$h/.xsession"
 			chmod 755 "$h/.xsession"
 		done
 		[ -n "$USERNAME" ] && inroot chown "$USERNAME" "/home/$USERNAME/.xinitrc" "/home/$USERNAME/.xsession"
-		XFCE_DONE=yes
-		say "  XFCE installed. Log in and run startx."
+		DESKTOP_DONE=yes
+		say "  $DESKTOP_NAME installed. Log in and run startx."
 	else
-		XFCE_DONE=no
-		say "  XFCE could not be installed (no network?). The X11 sets are in;"
-		say "  after booting, run: pkg_add pkgin && pkgin install xfce4"
+		DESKTOP_DONE=no
+		say "  $DESKTOP_NAME could not be installed (no network?). The X11 sets are in;"
+		say "  after booting, run: pkg_add pkgin && pkgin install $DESKTOP_PKGS"
 	fi
 	umount "$TARGET/dev/pts" 2>/dev/null
 fi
@@ -431,6 +453,6 @@ cat <<EOF
   Remove the install medium and reboot:   shutdown -r now
   It boots from BIOS and from UEFI. Log in as root${USERNAME:+ or $USERNAME}.
 EOF
-[ "$XFCE_DONE" = yes ] && echo "  For the desktop, log in and run:   startx"
+[ "${DESKTOP_DONE-}" = yes ] && echo "  For the desktop, log in and run:   startx"
 echo
 exit 0

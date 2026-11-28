@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Thu, 26 Nov 2026 20:34:17 -0700
-Subject: [PATCH 17/23] etc: nano is the default EDITOR when installed
+Subject: [PATCH 17/24] etc: nano is the default EDITOR when installed
 
 DER/32 preinstalls nano. root's and new users' .profile set EDITOR to it,
 and fall back to vi when it's absent. vi stays in the base system.

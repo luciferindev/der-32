@@ -17,5 +17,8 @@ fastfetch --logo share/fastfetch/der32.txt --logo-type file \
     --logo-color-1 white --logo-color-2 yellow
 ```
 
-Built-in support (fastfetch picking the logo by itself when it detects
-DER32, and counting upkg packages) needs a patch to fastfetch upstream.
+Or just `upkg install fastfetch`: the DER/32 package carries a patch
+(`ports/extra/fastfetch/der32.patch`) that makes fastfetch recognise DER/32
+by itself: "DER/32 Genesis 0.1" as the OS, Genesis as the built-in logo
+(`fastfetch -l der32` anywhere), and upkg's package count. Sending that
+upstream is on the roadmap.

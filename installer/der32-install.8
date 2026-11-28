@@ -45,8 +45,8 @@ and the time zone, sets root's password and optionally creates a user in
 group
 .Li wheel ;
 .It
-optionally installs the X11 sets and the XFCE desktop from NetBSD's
-binary packages with
+optionally installs the X11 sets and a desktop, XFCE or LXQt, from
+NetBSD's binary packages with
 .Xr pkgin 1 .
 This needs a working network connection.
 .El
@@ -98,10 +98,18 @@ root's password hash, from
 optional user to create
 .It Ev USER_PWHASH
 that user's password hash
-.It Ev DHCP , SSHD , XFCE
+.It Ev DHCP , SSHD
 .Li yes
 or
 .Li no
+.It Ev DESKTOP
+.Li none ,
+.Li xfce
+or
+.Li lxqt .
+.Ev XFCE Ns = Ns Li yes ,
+from 0.1 answer files, means
+.Li xfce
 .El
 .Sh FILES
 .Bl -tag -width /var/log/der32-install.log -compact
@@ -126,7 +134,7 @@ TIMEZONE=America/Boise
 CONSOLE=screen
 SWAP_MB=1024
 ROOT_PWHASH='$argon2id$v=19$...'
-DHCP=yes SSHD=no XFCE=no
+DHCP=yes SSHD=no DESKTOP=none
 .Ed
 .Sh SEE ALSO
 .Xr pkgin 1 ,
@@ -140,8 +148,12 @@ DHCP=yes SSHD=no XFCE=no
 first appeared in DER/32 0.1
 .Dq Genesis .
 .Sh CAVEATS
-The XFCE option downloads several hundred megabytes from
+The desktop options download several hundred megabytes from
 .Li cdn.NetBSD.org .
 If that fails, the X11 sets are still installed and the desktop can be
 added later with
-.Ic pkgin install xfce4 .
+.Ic pkgin install xfce4
+or
+.Ic pkgin install lxqt openbox .
+KDE Plasma is not offered: pkgsrc has it, but NetBSD publishes no binary
+packages of it.

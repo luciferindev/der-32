@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Thu, 26 Nov 2026 16:17:37 -0700
-Subject: [PATCH 16/23] i386: add DER32V86 kernel configuration for the v86
+Subject: [PATCH 16/24] i386: add DER32V86 kernel configuration for the v86
  browser emulator
 
 v86 emulates a 32-bit PC. DER32V86 is GENERIC without ACPI and without

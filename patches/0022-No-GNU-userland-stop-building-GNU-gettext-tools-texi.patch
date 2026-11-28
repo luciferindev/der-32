@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: DER/32-Project <der32@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 13:40:06 -0700
-Subject: [PATCH 22/23] No GNU userland: stop building GNU gettext tools,
+Subject: [PATCH 22/24] No GNU userland: stop building GNU gettext tools,
  texinfo, RCS, send-pr
 
 external/gpl2 now builds only what knobs ask for (DER/32 turns off CVS and
