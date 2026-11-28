@@ -2,9 +2,10 @@
 
 # DER/32
 
-**DER/32** ("Derivative 32") is a NetBSD-derived Unix operating system for
-amd64. It has its own system identity, release engineering and kernel
-configuration, and a native package manager, **upkg**.
+**DER/32** ("Derivative 32") is a BSD Unix for amd64, derived from NetBSD.
+It has its own system identity, release engineering and kernel
+configuration, a userland with no GNU code in it, and a native package
+manager, **upkg**.
 
 ```
 DER/32 UNIX Operating System
@@ -22,9 +23,10 @@ login:
   configuration, text console. No systemd, no service manager, no
   mandatory GUI.
 * **No GNU userland.** BSD grep, FreeBSD's diff/diff3, Gavin Howard's bc,
-  OpenNTPD, and `ee` as the default editor. Like Alpine, the compiler
-  toolchain is still GCC + binutils; `scripts/check-nognu.sh` enforces the
-  rest.
+  OpenNTPD, and `ee`, the easy editor, as the default `EDITOR` (vi is
+  there too). Like Alpine, the compiler toolchain is still GCC + binutils;
+  `scripts/check-nognu.sh` fails the build if GNU code turns up anywhere
+  else.
 * `uname -s` → `DER32`, the kernel version string `DER/32 0.1 GENESIS`, and
   `sysctl kern.der32.*` are all implemented in the kernel build, not
   patched-in strings.
@@ -35,16 +37,23 @@ login:
   from the project site, and a copy ships on every medium.
 * **der32-install**: a real installer. It sets up GPT, makes the disk boot
   from both BIOS and UEFI, installs the sets, and creates users. It can
-  optionally add X11 and the XFCE desktop.
+  optionally turn on DHCP and the SSH server, and add X11 and the XFCE
+  desktop.
 
 ## Install
 
 Boot the USB installer image or the ISO, log in as `root` (password
-`der32`), and run `der32-install`. The
+`der32`), and run `der32-install`. It asks for a disk, a hostname, the root
+password and a user, and whether you want DHCP, SSH and XFCE. The
 [install guide](https://luciferindev.github.io/der-32/install.html) has the
 details. Images come from the
 [releases page](https://github.com/luciferindev/der-32/releases), or you can
-build them yourself:
+[build them yourself](#build).
+
+To just look around, the disk images boot as they are (`make qemu`), and
+there's an [in-browser demo](https://luciferindev.github.io/der-32/): an
+i386 build of DER/32 booting in the v86 emulator, made by
+`scripts/build.sh webdemo`.
 
 ## Mascot
 
@@ -89,6 +98,9 @@ The first build fetches the pinned NetBSD `src` and `xsrc` trees (about
 | `der32-0.1-amd64.img` | ready-to-run disk, serial console (QEMU, servers) |
 | `der32-0.1-amd64-pc.img` | ready-to-run disk, screen and keyboard |
 
+`scripts/build.sh webdemo` builds the browser demo instead: an i386 tree
+in `out/i386` and a trimmed 123 MiB disk, `out/web/*.img.gz`.
+
 The individual targets are `make tools kernel world sets repo image
 image-pc installer iso`. See [docs/building.md](docs/building.md).
 
@@ -96,12 +108,44 @@ image-pc installer iso`. See [docs/building.md](docs/building.md).
 
 ```sh
 upkg sync                       # verify + cache every repository index
-upkg install lua-hello          # resolves lua from core, lua-hello from extra
+upkg search json                # -> extra/jq
+upkg install htop jq            # verified, dependency-resolved, atomic
 upkg install community/der32-hello   # explicit repository selection
-upkg remove lua                 # refused: lua-hello depends on it
+upkg remove lua                 # refused while lua-hello depends on it
 upkg remove lua-hello && upkg autoremove
+upkg repo list                  # what's configured, by priority
 upkg repo add web https://example.org/der32/core -p 90
+upkg repo defaults              # put back any official repo you removed
 ```
+
+### Repositories
+
+upkg comes with the official repositories built in. They're used whenever
+there's no `/etc/upkg/repos.conf`, and `upkg repo defaults` restores any
+that went missing:
+
+| repository | priority | URL |
+|---|---|---|
+| `der32-core` | 120 | `https://luciferindev.github.io/der-32/repo/0.1/amd64/core` |
+| `der32-extra` | 90 | `.../repo/0.1/amd64/extra` |
+| `der32-community` | 60 | `.../repo/0.1/amd64/community` |
+
+URLs follow `<mirror>/<release>/<arch>/<name>`; set `mirror =` in
+`/etc/upkg/upkg.conf` to use another host. Their indexes are signed with
+the DER/32 release key (`/etc/upkg/keys/der32-release.pub`).
+
+Every medium also carries the repositories as they were at build time, as
+`core`, `extra` and `community` under `/usr/share/upkg/repos`, so upkg
+works without a network. The `repos.conf` that DER/32 installs lists both
+sets, with the online ones first.
+
+What's in them:
+
+| repository | packages |
+|---|---|
+| core | `lua` 5.4.7, `der32-hello` |
+| extra | `htop`, `jq`, `mg`, `entr`, `nnn`, `tree`, `lua-hello`, `sl`, `cmatrix` |
+| community | `der32-hello` 1.1 |
 
 See [docs/packages.md](docs/packages.md) for the package and repository
 formats, the trust model and the transaction design.
@@ -137,9 +181,20 @@ Details and limits are in [docs/packages.md](docs/packages.md#netbsd-binary-pack
 
 ## Status
 
-0.1 Genesis is under active development. The development log
-([docs/devlog.md](docs/devlog.md)) records what has been verified and how,
-and [docs/roadmap.md](docs/roadmap.md) lists what remains.
+0.1 Genesis is feature-complete and waiting on its release tag. Every
+change is checked by `make test`:
+
+| suite | checks |
+|---|---|
+| upkg | 148 |
+| disk image boot (QEMU) | 71 |
+| live ISO | 43 |
+| installer, BIOS and UEFI | 45 |
+| build checks, including the GNU scan | all |
+
+The development log ([docs/devlog.md](docs/devlog.md)) records what was
+verified and how, including the SSH key-loading hang and the move to a GNU-free
+userland; [docs/roadmap.md](docs/roadmap.md) lists what remains.
 
 ## Licence
 

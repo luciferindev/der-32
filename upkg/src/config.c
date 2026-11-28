@@ -137,10 +137,22 @@ opts_cb(void *arg, const char *sec, const char *key, const char *val, int line)
 		cfg->build_user = xstrdup(val);
 	} else if (strcmp(key, "ca_file") == 0) {
 		free(cfg->ca_file);
+	free(cfg->mirror);
 		cfg->ca_file = *val ? xstrdup(val) : NULL;
 	} else if (strcmp(key, "allow_http") == 0) {
 		if (parse_bool(val, &cfg->allow_http) == -1)
 			goto badval;
+	} else if (strcmp(key, "mirror") == 0) {
+		size_t n;
+
+		if (strncmp(val, "https://", 8) && strncmp(val, "http://", 7) &&
+		    strncmp(val, "file://", 7))
+			goto badval;
+		free(cfg->mirror);
+		cfg->mirror = xstrdup(val);
+		n = strlen(cfg->mirror);
+		while (n > 0 && cfg->mirror[n - 1] == '/')
+			cfg->mirror[--n] = '\0';
 	} else {
 		upkg_err("%s:%d: unknown option '%s'", c->fname, line, key);
 		return -1;
@@ -259,6 +271,7 @@ config_load(struct config *cfg, const char *root)
 	cfg->portsdir = xstrdup("/usr/ports");
 	cfg->builddir = xstrdup("/var/tmp/upkg-build");
 	cfg->build_user = xstrdup("nobody");
+	cfg->mirror = xstrdup(UPKG_DEFAULT_MIRROR);
 	sl_init(&cfg->prefixes);
 	sl_add(&cfg->prefixes, UPKG_DEFAULT_PREFIX);
 
@@ -294,6 +307,10 @@ config_load(struct config *cfg, const char *root)
 		upkg_err("cannot read %s: %s", path, strerror(errno));
 		free(path);
 		return -1;
+	} else {
+		/* no repos.conf at all: the official repositories */
+		cfg->builtin_repos = 1;
+		config_add_default_repos(cfg);
 	}
 	free(path);
 
@@ -314,6 +331,47 @@ config_load(struct config *cfg, const char *root)
 		cfg->repos[j] = tmp;
 	}
 	return 0;
+}
+
+/*
+ * The official repositories, as name, priority (highest wins). The same
+ * set and priorities as the repos.conf DER/32 ships.
+ */
+static const struct {
+	const char	*name, *path;
+	int		 priority;
+} default_repos[] = {
+	{ "der32-core",		"core",		120 },
+	{ "der32-extra",	"extra",	90 },
+	{ "der32-community",	"community",	60 },
+};
+
+/*
+ * Add each default repository not already configured (by name).
+ * Returns how many were added.
+ */
+int
+config_add_default_repos(struct config *cfg)
+{
+	struct repo *r;
+	size_t i;
+	int n = 0;
+
+	for (i = 0; i < sizeof(default_repos) / sizeof(default_repos[0]); i++) {
+		if (config_repo(cfg, default_repos[i].name) != NULL)
+			continue;
+		cfg->repos = xrealloc(cfg->repos,
+		    (cfg->nrepos + 1) * sizeof(*cfg->repos));
+		r = &cfg->repos[cfg->nrepos++];
+		memset(r, 0, sizeof(*r));
+		r->name = xstrdup(default_repos[i].name);
+		r->url = xasprintf("%s/%s/%s/%s", cfg->mirror,
+		    UPKG_DER32_RELEASE, cfg->arch, default_repos[i].path);
+		r->priority = default_repos[i].priority;
+		r->enabled = 1;
+		n++;
+	}
+	return n;
 }
 
 int

@@ -21,6 +21,7 @@ upkg list [-e|-d] [-f pkg]     # installed packages / owned files
 upkg check [pkg]               # verify installed files against the database
 upkg build lua                 # build a package from ports/
 upkg repo list | add NAME URL [-p PRIO] [-k KEY] | remove NAME
+upkg repo defaults             # add any missing official repository
 upkg repo enable NAME | disable NAME | priority NAME N
 upkg keygen PREFIX             # Ed25519 key pair for signing a repository
 upkg create -i PKGINFO -d STAGEDIR [-o FILE]
@@ -45,6 +46,7 @@ builddir   = /var/tmp/upkg-build
 build_user = nobody             # source builds started by root run as this user
 ca_file    =                    # extra CA bundle for HTTPS repositories
 allow_http = no                 # plain HTTP repositories are refused by default
+mirror     = https://luciferindev.github.io/der-32/repo   # base of the defaults
 ```
 
 `/etc/upkg/repos.conf`:
@@ -58,6 +60,21 @@ key = der32-release                      # optional: accept only this key
 ```
 
 Trusted public keys live in `/etc/upkg/keys/<name>.pub` (PEM, Ed25519).
+
+### Default repositories
+
+With no `repos.conf` at all, upkg uses the official repositories, compiled
+in: `der32-core` (priority 120), `der32-extra` (90) and `der32-community`
+(60), at `<mirror>/<release>/<arch>/<core|extra|community>`. The release is
+upkg's (`0.1`), the architecture is `arch` (from uname by default), and
+`mirror` comes from `upkg.conf`. An empty `repos.conf` means no
+repositories at all.
+
+`upkg repo defaults` adds whichever official repository isn't configured,
+by name, and writes `repos.conf`; other repositories are kept. Removing an
+official repository with `upkg repo remove` sticks once `repos.conf`
+exists. Any change made while the built-ins are in use (`repo add`,
+`repo disable`, ...) writes them to `repos.conf` along with the change.
 
 ## Candidate selection
 

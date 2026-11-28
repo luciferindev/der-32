@@ -39,6 +39,7 @@ usage(FILE *f)
 "\n"
 "Repositories:\n"
 "  repo list\n"
+"  repo defaults                add any missing official repository\n"
 "  repo add name url [-p priority] [-k key] [--disabled]\n"
 "  repo remove name\n"
 "  repo enable|disable name\n"
@@ -429,7 +430,11 @@ cmd_repo(struct config *cfg, int argc, char **argv)
 
 	if (argc < 2 || strcmp(argv[1], "list") == 0) {
 		if (cfg->nrepos == 0)
-			upkg_msg("no repositories configured");
+			upkg_msg("no repositories configured; "
+			    "'upkg repo defaults' adds the official ones");
+		else if (cfg->builtin_repos)
+			upkg_msg("no repos.conf: using the built-in "
+			    "official repositories");
 		for (i = 0; i < cfg->nrepos; i++) {
 			r = &cfg->repos[i];
 			printf("%-12s prio %-5d %-8s %s%s%s\n", r->name,
@@ -440,6 +445,23 @@ cmd_repo(struct config *cfg, int argc, char **argv)
 	}
 	if (lock_acquire(cfg) == -1)
 		return 1;
+	if (strcmp(argv[1], "defaults") == 0) {
+		int n;
+
+		if (argc != 2) {
+			usage(stderr);
+			return 2;
+		}
+		n = config_add_default_repos(cfg);
+		if ((n > 0 || cfg->builtin_repos) && config_save_repos(cfg) == -1)
+			return 1;
+		if (n > 0)
+			upkg_msg("added %d official repositor%s; run 'upkg sync'",
+			    n, n == 1 ? "y" : "ies");
+		else
+			upkg_msg("the official repositories are all configured");
+		return 0;
+	}
 	if (strcmp(argv[1], "add") == 0) {
 		char *prio = take_optarg(&argc, argv, "-p");
 		char *key = take_optarg(&argc, argv, "-k");

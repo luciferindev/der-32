@@ -96,8 +96,13 @@ Build a package from the source recipe
 When run as root the build runs as the unprivileged
 .Ar build_user .
 Recipes are only ever executed on explicit request.
-.It Cm repo list | add Ar name url Oo Fl p Ar prio Oc Oo Fl k Ar key Oc Oo Fl Fl disabled Oc | remove Ar name | enable Ar name | disable Ar name | priority Ar name n
+.It Cm repo list | defaults | add Ar name url Oo Fl p Ar prio Oc Oo Fl k Ar key Oc Oo Fl Fl disabled Oc | remove Ar name | enable Ar name | disable Ar name | priority Ar name n
 Manage repositories.
+.Cm defaults
+adds whichever of the official repositories
+.Pq see Sx DEFAULT REPOSITORIES
+is not configured, and writes
+.Pa repos.conf .
 .It Cm keygen Ar prefix
 Create
 .Ar prefix Ns .key
@@ -114,11 +119,34 @@ This also happens automatically before any command that modifies the system.
 .It Cm vercmp Ar a b
 Print \-1, 0 or 1.
 .El
+.Sh DEFAULT REPOSITORIES
+Without a
+.Pa repos.conf ,
+upkg uses the official DER/32 repositories, built in:
+.Bl -column der32-community priority -offset indent
+.It Sy name Ta Sy priority
+.It der32-core Ta 120
+.It der32-extra Ta 90
+.It der32-community Ta 60
+.El
+.Pp
+Each URL is
+.Ar mirror Ns / Ns Ar release Ns / Ns Ar arch Ns / Ns Ar name ,
+for example
+.Lk https://luciferindev.github.io/der-32/repo/0.1/amd64/core .
+The
+.Cm mirror
+option in
+.Pa upkg.conf
+replaces the base URL; the architecture follows
+.Cm arch .
+Their indexes are signed with the DER/32 release key,
+.Pa /etc/upkg/keys/der32-release.pub .
 .Sh FILES
 .Bl -tag -width /etc/upkg/repos.conf -compact
 .It Pa /etc/upkg/upkg.conf
 options:
-.Cm arch , prefixes , portsdir , builddir , build_user , ca_file , allow_http
+.Cm arch , prefixes , portsdir , builddir , build_user , ca_file , allow_http , mirror
 .It Pa /etc/upkg/repos.conf
 repositories:
 .Cm url , priority , enabled , key

@@ -14,6 +14,19 @@
 #include <stdio.h>
 
 #define UPKG_VERSION		"0.1"
+
+/*
+ * Built-in default repositories: the official DER/32 ones, used when
+ * there is no repos.conf and restored by "upkg repo defaults". Their URLs
+ * are <mirror>/<release>/<arch>/<name>; upkg.conf's "mirror" overrides
+ * the base.
+ */
+#ifndef UPKG_DEFAULT_MIRROR
+#define UPKG_DEFAULT_MIRROR	"https://luciferindev.github.io/der-32/repo"
+#endif
+#ifndef UPKG_DER32_RELEASE
+#define UPKG_DER32_RELEASE	"0.1"
+#endif
 #define UPKG_PKG_FORMAT		1	/* +PKGINFO / +MANIFEST schema version */
 #define UPKG_INDEX_FORMAT	1	/* repository INDEX schema version */
 #define UPKG_DB_SCHEMA		1	/* installed package database schema */
@@ -189,6 +202,8 @@ struct config {
 	char		*build_user;
 	char		*ca_file;
 	int		 allow_http;
+	char		*mirror;	/* base URL of the default repos */
+	int		 builtin_repos;	/* no repos.conf: defaults in use */
 	struct strlist	 prefixes;
 	struct repo	*repos;
 	size_t		 nrepos;
@@ -197,6 +212,7 @@ struct config {
 int	 config_load(struct config *, const char *root);
 void	 config_free(struct config *);
 int	 config_save_repos(const struct config *);
+int	 config_add_default_repos(struct config *);
 struct repo *config_repo(struct config *, const char *);
 int	 ini_parse(const char *text, const char *fname,
 	    int (*cb)(void *, const char *section, const char *key,

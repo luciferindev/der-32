@@ -130,6 +130,9 @@ arch = amd64
 prefixes = usr/local
 builddir = $T/build
 EOF
+# an empty repos.conf: no repositories (no file would mean the built-in
+# official ones, which need the network)
+: > "$ROOT/etc/upkg/repos.conf"
 
 echo "== fresh system (no database yet)"
 fresh=$(mktemp -d)
@@ -140,6 +143,36 @@ check "search without a database prints no error" \
 check "check without a database: nothing installed" \
     sh -c "'$UPKG_BIN' -r '$fresh' check | grep -q 'no packages installed'"
 rm -rf "$fresh"
+
+echo "== default repositories"
+dr=$(mktemp -d)
+mkdir -p "$dr/etc/upkg"
+printf '[options]\narch = amd64\n' > "$dr/etc/upkg/upkg.conf"
+check "no repos.conf: the three official repositories are built in" \
+    sh -c "[ \$('$UPKG_BIN' -r '$dr' repo list | grep -c '^der32-') = 3 ]"
+check "built-in core URL is <mirror>/<release>/<arch>/core, priority 120" \
+    sh -c "'$UPKG_BIN' -r '$dr' repo list | grep -q '^der32-core   prio 120   enabled  https://luciferindev.github.io/der-32/repo/0.1/amd64/core\$'"
+check "repo list says the built-ins are in use" \
+    sh -c "'$UPKG_BIN' -r '$dr' repo list 2>&1 | grep -q 'built-in official repositories'"
+printf '[options]\narch = i386\nmirror = https://mirror.example.org/der32/\n' > "$dr/etc/upkg/upkg.conf"
+check "mirror and arch options shape the default URLs" \
+    sh -c "'$UPKG_BIN' -r '$dr' repo list | grep -q 'https://mirror.example.org/der32/0.1/i386/extra\$'"
+printf '[options]\narch = amd64\n' > "$dr/etc/upkg/upkg.conf"
+printf '[mine]\nurl = file:///srv/mine\npriority = 5\n' > "$dr/etc/upkg/repos.conf"
+check "a repos.conf replaces the built-ins" \
+    sh -c "! '$UPKG_BIN' -r '$dr' repo list | grep -q '^der32-'"
+check "repo defaults adds the missing official ones" \
+    sh -c "'$UPKG_BIN' -r '$dr' repo defaults 2>&1 | grep -q 'added 3 official repositories'"
+check "...and keeps the user's own repository" \
+    sh -c "grep -q '^\\[mine\\]' '$dr/etc/upkg/repos.conf' && grep -c '^\\[der32-' '$dr/etc/upkg/repos.conf' | grep -qx 3"
+check "repo defaults twice: nothing more to add" \
+    sh -c "'$UPKG_BIN' -r '$dr' repo defaults 2>&1 | grep -q 'all configured'"
+"$UPKG_BIN" -r "$dr" repo remove der32-extra >/dev/null 2>&1
+check "a removed official repository stays removed" \
+    sh -c "! '$UPKG_BIN' -r '$dr' repo list | grep -q '^der32-extra'"
+check "repo defaults brings back just that one" \
+    sh -c "'$UPKG_BIN' -r '$dr' repo defaults 2>&1 | grep -q 'added 1 official repository'"
+rm -rf "$dr"
 
 echo "== easter eggs"
 check "upkg tortoise draws the tortoise in a hat" \
