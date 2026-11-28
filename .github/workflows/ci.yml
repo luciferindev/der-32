@@ -1,7 +1,7 @@
 # Fast checks on every push and pull request: the upkg package manager
-# (host build + its 136-check integration suite), derfetch, the shell
+# (host build + its 148-check integration suite), derfetch, the shell
 # and Python scripts.  No NetBSD build: that takes hours
-# and lives in release.yml.
+# and lives in nightly.yml (every push to main) and release.yml (tags).
 name: ci
 
 on:

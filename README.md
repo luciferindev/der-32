@@ -51,6 +51,12 @@ details. Images come from the
 [releases page](https://github.com/luciferindev/der-32/releases), or you can
 [build them yourself](#build).
 
+**Nightly builds**: every push to `main` that changes the system is built
+from scratch and tested on GitHub Actions. If every test passes, the
+images are attached to the run: [Actions → nightly](https://github.com/luciferindev/der-32/actions/workflows/nightly.yml)
+→ latest green run → Artifacts → `images` (kept 7 days). They're not
+releases, just the newest `main` that passed.
+
 To just look around, the disk images boot as they are (`make qemu`), and
 there's an [in-browser demo](https://luciferindev.github.io/der-32/): an
 i386 build of DER/32 booting in the v86 emulator, made by
